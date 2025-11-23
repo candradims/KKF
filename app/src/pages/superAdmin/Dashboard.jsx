@@ -156,10 +156,15 @@ const Dashboard = () => {
             
             if (hasilResponse.success && hasilResponse.data) {
               const profit = parseFloat(hasilResponse.data.profit_dari_hjt_excl_ppn) || 0;
-              console.log(`💰 [SUPERADMIN DASHBOARD] Parsed profit: ${profit} from raw: ${hasilResponse.data.profit_dari_hjt_excl_ppn}`);
+              const status = penawaran.status?.toLowerCase();
               
-              if (profit > 0) {
-                console.log(`💰 [SUPERADMIN DASHBOARD] Found profit: ${profit.toLocaleString('id-ID')} for penawaran ${penawaran.id_penawaran} (Sales: ${penawaran.user_id})`);
+              console.log(`📊 [SUPERADMIN DASHBOARD] Penawaran ${penawaran.id_penawaran} (Sales: ${penawaran.user_id})`);
+              console.log(`   - Status: ${status}`);
+              console.log(`   - Profit: Rp ${profit.toLocaleString('id-ID')}`);
+              
+              // Hanya hitung revenue dari status Menunggu dan Disetujui
+              if (status !== 'ditolak' && profit > 0) {
+                console.log(`💰 [SUPERADMIN DASHBOARD] Processing profit (status: ${status})`);
                 
                 // Get month from penawaran date
                 let monthName = null;
@@ -209,6 +214,8 @@ const Dashboard = () => {
                   processedCount++;
                   console.log(`📈 [SUPERADMIN DASHBOARD] Added ${profit.toLocaleString('id-ID')} to ${monthName} (fallback). Total: ${monthlyRevenue[monthName].toLocaleString('id-ID')}`);
                 }
+              } else if (status === 'ditolak') {
+                console.log(`❌ [SUPERADMIN DASHBOARD] Revenue tidak dihitung (status: ditolak)`);
               } else {
                 console.log(`❌ [SUPERADMIN DASHBOARD] No valid profit found for penawaran ${penawaran.id_penawaran}`);
               }
@@ -281,9 +288,15 @@ const Dashboard = () => {
             
             if (hasilResponse.success && hasilResponse.data) {
               const margin = parseFloat(hasilResponse.data.margin_dari_hjt) || 0;
+              const status = penawaran.status?.toLowerCase();
               
-              if (margin > 0) {
-                console.log(`💰 [SUPERADMIN MARGIN] Found margin: ${margin.toFixed(2)}% for penawaran ${penawaran.id_penawaran}`);
+              console.log(`📊 [SUPERADMIN MARGIN] Penawaran ${penawaran.id_penawaran}`);
+              console.log(`   - Status: ${status}`);
+              console.log(`   - Margin: ${margin.toFixed(2)}%`);
+              
+              // Hanya hitung margin dari status Menunggu dan Disetujui
+              if (status !== 'ditolak' && margin > 0) {
+                console.log(`💰 [SUPERADMIN MARGIN] Processing margin (status: ${status})`);
                 
                 // Get month from penawaran date
                 let monthName = null;
@@ -338,6 +351,8 @@ const Dashboard = () => {
                 
                 totalAllMargin += margin;
                 processedCount++;
+              } else if (status === 'ditolak') {
+                console.log(`❌ [SUPERADMIN MARGIN] Margin tidak dihitung (status: ditolak)`);
               } else {
                 console.log(`❌ [SUPERADMIN MARGIN] No valid margin found for penawaran ${penawaran.id_penawaran}`);
               }
@@ -651,11 +666,27 @@ const Dashboard = () => {
           if (hasilResponse.success && hasilResponse.data) {
             const profit = parseFloat(hasilResponse.data.profit_dari_hjt_excl_ppn) || 0;
             const pencapaian = parseFloat(hasilResponse.data.total_per_bulan_harga_final_sebelum_ppn) || 0;
+            const status = penawaran.status?.toLowerCase();
+
+            console.log(`📊 [SUPER ADMIN DASHBOARD] Penawaran ${penawaran.id_penawaran} (Sales ID: ${salesId})`);
+            console.log(`   - Status: ${status}`);
+            console.log(`   - Revenue (profit): Rp ${profit.toLocaleString('id-ID')}`);
+            console.log(`   - Pencapaian: Rp ${pencapaian.toLocaleString('id-ID')}`);
 
             const salesData = salesDataMap.get(salesId);
-            salesData.totalRevenue += profit;
-            salesData.totalPencapaian += pencapaian;
-            salesData.penawaranCount += 1;
+            
+            // Revenue dan Pencapaian hanya dihitung untuk status Menunggu dan Disetujui
+            if (status !== 'ditolak') {
+              salesData.totalRevenue += profit;
+              salesData.penawaranCount += 1;
+              
+              if (pencapaian > 0) {
+                salesData.totalPencapaian += pencapaian;
+              }
+              console.log(`   ✅ Revenue dan Pencapaian dihitung (status: ${status})`);
+            } else {
+              console.log(`   ❌ Revenue dan Pencapaian tidak dihitung (status: ditolak)`);
+            }
 
             salesDataMap.set(salesId, salesData);
           }
@@ -723,6 +754,16 @@ const Dashboard = () => {
   // Get data for selected year
   const currentPerformanceData = salesPerformanceByYear[selectedYearPerformance] || [];
 
+  // Top 3 performa sales berdasarkan pencapaian (total_per_bulan_harga_final_sebelum_ppn)
+  const topSales = [...salesPerformanceData]
+    .sort((a, b) => (b.pencapaian || 0) - (a.pencapaian || 0))
+    .slice(0, 3)
+    .map((s, idx) => ({
+      ...s,
+      rank: idx + 1
+    }));
+  const totalPencapaianSemuaSales = salesPerformanceData.reduce((sum, s) => sum + (s.pencapaian || 0), 0);
+
   // Data untuk status penawaran - diambil dari API
   const statusData = [
     { 
@@ -776,12 +817,6 @@ const Dashboard = () => {
     { month: 'NOV', marginRate: 0 },
     { month: 'DEC', marginRate: 0 }
   ];
-
-  // Data untuk pie chart regional - now using real data from profit calculations (All Sales)
-  // Filter out regions with no data (value = 0) like admin dashboard
-  const regionalData = regionalRevenueData.length > 0 
-    ? regionalRevenueData.filter(item => item.value > 0) 
-    : [];
 
   // Data untuk pie chart status penawaran - diambil dari API
   const statusPenawaranData = [
@@ -1265,81 +1300,98 @@ const Dashboard = () => {
               fontWeight: '600',
               color: '#1f2937',
               marginBottom: '16px'
-            }}>Total Revenue</h3>
-            <div style={{ height: '192px', marginBottom: '16px' }}>
-              {loadingRegionalRevenue ? (
+            }}>Top Performa Sales</h3>
+            <div style={{ marginBottom: '8px', fontSize: '12px', color: '#6b7280' }}>
+              Top 3 Sales dengan pencapaian tertinggi
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {loadingSalesPerformance ? (
                 <div style={{
                   display: 'flex',
                   justifyContent: 'center',
                   alignItems: 'center',
-                  height: '100%',
-                  color: colors.primary
-                }}>
-                  Loading regional data...
-                </div>
+                  height: '120px',
+                  color: '#6b7280'
+                }}>Memuat data sales...</div>
+              ) : topSales.length === 0 ? (
+                <div style={{
+                  padding: '16px',
+                  backgroundColor: '#f3f4f6',
+                  borderRadius: '12px',
+                  textAlign: 'center',
+                  color: '#6b7280'
+                }}>Belum ada data pencapaian.</div>
               ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={regionalData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={40}
-                    outerRadius={80}
-                    paddingAngle={2}
-                    dataKey="value"
-                  >
-                    {regionalData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color || COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip 
-                    formatter={(value, name) => {
-                      const total = regionalData.reduce((sum, item) => sum + (item.value || 0), 0);
-                      const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0';
-                      return [`Rp ${value.toLocaleString('id-ID')} (${percentage}%)`, 'Revenue'];
-                    }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+                topSales.map((item) => {
+                  const percentage = totalPencapaianSemuaSales > 0 ? ((item.pencapaian / totalPencapaianSemuaSales) * 100).toFixed(1) : '0.0';
+                  return (
+                    <div key={item.name} style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '18px 20px',
+                      borderRadius: '16px',
+                      background: `linear-gradient(135deg, ${colors.primary}05 0%, ${colors.secondary}10 100%)`,
+                      border: `1px solid ${colors.primary}20`,
+                      position: 'relative'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                        <div style={{
+                          width: '46px',
+                          height: '46px',
+                          borderRadius: '14px',
+                          background: `linear-gradient(135deg, ${colors.secondary} 0%, ${colors.primary} 100%)`,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: 'white',
+                          fontWeight: '700',
+                          fontSize: '18px'
+                        }}>{item.rank}</div>
+                        <div>
+                          <div style={{ fontSize: '16px', fontWeight: '600', color: '#1f2937' }}>{item.name}</div>
+                          <div style={{ fontSize: '12px', color: '#6b7280', marginTop: '2px' }}>Pencapaian: Rp {item.pencapaian.toLocaleString('id-ID')}</div>
+                        </div>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontSize: '14px', fontWeight: '700', color: colors.primary }}>{percentage}%</div>
+                        <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '2px' }}>Dari Total Semua Sales</div>
+                      </div>
+                      {/* Progress bar */}
+                      <div style={{
+                        position: 'absolute',
+                        left: '20px',
+                        right: '20px',
+                        bottom: '10px',
+                        height: '6px',
+                        backgroundColor: '#e5e7eb',
+                        borderRadius: '4px',
+                        overflow: 'hidden'
+                      }}>
+                        <div style={{
+                          width: `${percentage}%`,
+                          height: '100%',
+                          background: `linear-gradient(135deg, ${colors.secondary} 0%, ${colors.primary} 100%)`
+                        }} />
+                      </div>
+                    </div>
+                  );
+                })
               )}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {regionalData.map((item, index) => (
-                <div key={index} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  fontSize: '14px'
-                }}>
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px'
-                  }}>
-                    <div 
-                      style={{
-                        width: '12px',
-                        height: '12px',
-                        borderRadius: '50%',
-                        backgroundColor: item.color || COLORS[index]
-                      }}
-                    ></div>
-                    <span style={{ color: '#6b7280' }}>{item.name}</span>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <span style={{
-                      fontWeight: '600',
-                      color: '#1f2937',
-                      fontSize: '12px'
-                    }}>{item.percentage || 0}%</span>
-                    <div style={{
-                      fontSize: '11px',
-                      color: '#9ca3af'
-                    }}>Rp {(item.value || 0).toLocaleString('id-ID')}</div>
-                  </div>
-                </div>
-              ))}
+            <div style={{
+              marginTop: '20px',
+              padding: '14px 18px',
+              backgroundColor: '#cfefedff',
+              borderRadius: '14px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between'
+            }}>
+              <div style={{ fontSize: '14px', fontWeight: '600', color: '#1f2937' }}>Total Akumulasi Pencapaian</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: colors.primary }}>
+                Rp {totalPencapaianSemuaSales.toLocaleString('id-ID')}
+              </div>
             </div>
           </div>
         </div>
