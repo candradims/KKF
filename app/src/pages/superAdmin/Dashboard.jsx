@@ -135,12 +135,23 @@ const Dashboard = () => {
         
         // Group data by month and calculate total revenue from profit_dari_hjt_excl_ppn for all approved proposals
         const monthlyRevenue = {};
+        const monthlySalesDetails = {}; // Store sales-wise breakdown per month
         const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
         
         // Initialize all months with 0
         monthNames.forEach(month => {
           monthlyRevenue[month] = 0;
+          monthlySalesDetails[month] = {}; // Will store { salesName: revenue }
         });
+
+        // First, get all sales users to map ID to name
+        const salesUsersResponse = await adminAPI.getUsersByRole('sales');
+        const salesUsersMap = new Map();
+        if (salesUsersResponse.success && salesUsersResponse.data) {
+          salesUsersResponse.data.forEach(user => {
+            salesUsersMap.set(user.id_user, user.nama_user);
+          });
+        }
         
         let totalProfit = 0;
         let processedCount = 0;
@@ -192,9 +203,17 @@ const Dashboard = () => {
                       console.log(`📅 [SUPERADMIN DASHBOARD] Date: ${penawaran.tanggal_penawaran} -> Month: ${monthName} (Index: ${monthIndex})`);
                       
                       monthlyRevenue[monthName] += profit;
+                      
+                      // Store sales-wise breakdown
+                      const salesName = salesUsersMap.get(penawaran.id_user) || `Sales ${penawaran.id_user}`;
+                      if (!monthlySalesDetails[monthName][salesName]) {
+                        monthlySalesDetails[monthName][salesName] = 0;
+                      }
+                      monthlySalesDetails[monthName][salesName] += profit;
+                      
                       totalProfit += profit;
                       processedCount++;
-                      console.log(`📈 [SUPERADMIN DASHBOARD] Added ${profit.toLocaleString('id-ID')} to ${monthName}. Total: ${monthlyRevenue[monthName].toLocaleString('id-ID')}`);
+                      console.log(`📈 [SUPERADMIN DASHBOARD] Added ${profit.toLocaleString('id-ID')} to ${monthName} for ${salesName}. Total: ${monthlyRevenue[monthName].toLocaleString('id-ID')}`);
                     } else {
                       console.warn(`⚠️  [SUPERADMIN DASHBOARD] Invalid date format: ${penawaran.tanggal_penawaran}`);
                     }
@@ -210,9 +229,17 @@ const Dashboard = () => {
                   console.warn(`⚠️ [SUPERADMIN DASHBOARD] No tanggal_penawaran for penawaran ${penawaran.id_penawaran}, using current month: ${monthName}`);
                   
                   monthlyRevenue[monthName] += profit;
+                  
+                  // Store sales-wise breakdown
+                  const salesName = salesUsersMap.get(penawaran.id_user) || `Sales ${penawaran.id_user}`;
+                  if (!monthlySalesDetails[monthName][salesName]) {
+                    monthlySalesDetails[monthName][salesName] = 0;
+                  }
+                  monthlySalesDetails[monthName][salesName] += profit;
+                  
                   totalProfit += profit;
                   processedCount++;
-                  console.log(`📈 [SUPERADMIN DASHBOARD] Added ${profit.toLocaleString('id-ID')} to ${monthName} (fallback). Total: ${monthlyRevenue[monthName].toLocaleString('id-ID')}`);
+                  console.log(`📈 [SUPERADMIN DASHBOARD] Added ${profit.toLocaleString('id-ID')} to ${monthName} (fallback) for ${salesName}. Total: ${monthlyRevenue[monthName].toLocaleString('id-ID')}`);
                 }
               } else if (status === 'ditolak') {
                 console.log(`❌ [SUPERADMIN DASHBOARD] Revenue tidak dihitung (status: ditolak)`);
@@ -231,10 +258,11 @@ const Dashboard = () => {
         console.log(`💰 [SUPERADMIN DASHBOARD] Total Profit from all sales: Rp ${totalProfit.toLocaleString('id-ID')}`);
         console.log('📊 [SUPERADMIN DASHBOARD] Final Monthly Revenue Data:', monthlyRevenue);
         
-        // Convert to chart format
+        // Convert to chart format with sales details
         const chartData = monthNames.map(month => ({
           month: month,
-          value: Math.round(monthlyRevenue[month])
+          value: Math.round(monthlyRevenue[month]),
+          salesDetails: monthlySalesDetails[month] // Include sales breakdown
         }));
         
         console.log('📈 [SUPERADMIN DASHBOARD] Final Chart Data:', chartData);
@@ -268,12 +296,23 @@ const Dashboard = () => {
       if (response.success && response.data && Array.isArray(response.data)) {
         console.log(`📊 [SUPERADMIN MARGIN] Processing ${response.data.length} penawaran from all sales`);
 
-        // Initialize monthly margin accumulator
+        // Initialize monthly margin accumulator with sales details
         const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
         const monthlyMargin = {};
+        const monthlySalesMarginDetails = {}; // Store sales-wise margin breakdown per month
         monthNames.forEach(month => {
           monthlyMargin[month] = 0;
+          monthlySalesMarginDetails[month] = {}; // Will store { salesName: margin }
         });
+
+        // First, get all sales users to map ID to name
+        const salesUsersResponse = await adminAPI.getUsersByRole('sales');
+        const salesUsersMap = new Map();
+        if (salesUsersResponse.success && salesUsersResponse.data) {
+          salesUsersResponse.data.forEach(user => {
+            salesUsersMap.set(user.id_user, user.nama_user);
+          });
+        }
 
         let totalAllMargin = 0;
         let processedCount = 0;
@@ -347,7 +386,15 @@ const Dashboard = () => {
                 
                 // Add margin to the correct month (sum all margins for that month - superadmin view)
                 monthlyMargin[monthName] += margin;
-                console.log(`✅ [SUPERADMIN MARGIN] Added ${margin.toFixed(2)}% to ${monthName}, total now: ${monthlyMargin[monthName].toFixed(2)}%`);
+                
+                // Store sales-wise margin breakdown
+                const salesName = salesUsersMap.get(penawaran.id_user) || `Sales ${penawaran.id_user}`;
+                if (!monthlySalesMarginDetails[monthName][salesName]) {
+                  monthlySalesMarginDetails[monthName][salesName] = 0;
+                }
+                monthlySalesMarginDetails[monthName][salesName] += margin;
+                
+                console.log(`✅ [SUPERADMIN MARGIN] Added ${margin.toFixed(2)}% to ${monthName} for ${salesName}, total now: ${monthlyMargin[monthName].toFixed(2)}%`);
                 
                 totalAllMargin += margin;
                 processedCount++;
@@ -364,10 +411,11 @@ const Dashboard = () => {
           }
         }
 
-        // Convert to chart data format - show total margin per month (superadmin aggregated view)
+        // Convert to chart data format - show total margin per month (superadmin aggregated view) with sales details
         const chartData = monthNames.map(month => ({
           month,
-          marginRate: Math.round(monthlyMargin[month] * 100) / 100 // Round to 2 decimal places
+          marginRate: Math.round(monthlyMargin[month] * 100) / 100, // Round to 2 decimal places
+          salesMarginDetails: monthlySalesMarginDetails[month] // Include sales breakdown
         }));
 
         console.log('📊 [SUPERADMIN MARGIN] Final margin summary (All Sales):');
@@ -1243,7 +1291,49 @@ const Dashboard = () => {
                       return value.toString();
                     }}
                   />
-                  <Tooltip content={renderCustomTooltip} />
+                  <Tooltip 
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        const data = payload[0].payload;
+                        const salesDetails = data.salesDetails || {};
+                        const salesEntries = Object.entries(salesDetails).sort((a, b) => b[1] - a[1]);
+                        
+                        return (
+                          <div style={{
+                            backgroundColor: 'white',
+                            border: `2px solid ${colors.primary}`,
+                            borderRadius: '12px',
+                            padding: '16px',
+                            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.2)',
+                            minWidth: '250px'
+                          }}>
+                            <p style={{ margin: '0 0 12px 0', fontWeight: 'bold', color: colors.primary, fontSize: '16px', borderBottom: `2px solid ${colors.primary}20`, paddingBottom: '8px' }}>
+                              {data.month}
+                            </p>
+                            {salesEntries.length > 0 ? (
+                              <>
+                                <div style={{ marginBottom: '12px' }}>
+                                  {salesEntries.map(([salesName, revenue], idx) => (
+                                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '14px' }}>
+                                      <span style={{ color: '#6b7280', marginRight: '12px' }}>{salesName}:</span>
+                                      <span style={{ fontWeight: '600', color: '#1f2937' }}>Rp {Math.round(revenue).toLocaleString('id-ID')}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                                <div style={{ borderTop: `2px solid ${colors.primary}`, paddingTop: '8px', display: 'flex', justifyContent: 'space-between', fontWeight: 'bold' }}>
+                                  <span style={{ color: colors.primary }}>Total:</span>
+                                  <span style={{ color: colors.primary }}>Rp {data.value.toLocaleString('id-ID')}</span>
+                                </div>
+                              </>
+                            ) : (
+                              <p style={{ margin: 0, color: '#9ca3af', fontSize: '14px' }}>Tidak ada data</p>
+                            )}
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
                   <Line 
                     type="monotone" 
                     dataKey="value" 
@@ -1460,13 +1550,46 @@ const Dashboard = () => {
                       tickFormatter={(value) => `${value}%`}
                     />
                     <Tooltip 
-                      formatter={(value, name) => [`${value}%`, 'Total Margin']}
-                      labelFormatter={(label) => `Month: ${label}`}
-                      contentStyle={{
-                        backgroundColor: '#fff',
-                        border: '1px solid #ccc',
-                        borderRadius: '4px',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const data = payload[0].payload;
+                          const salesMarginDetails = data.salesMarginDetails || {};
+                          const salesEntries = Object.entries(salesMarginDetails).sort((a, b) => b[1] - a[1]);
+                          
+                          return (
+                            <div style={{
+                              backgroundColor: 'white',
+                              border: `2px solid ${colors.primary}`,
+                              borderRadius: '12px',
+                              padding: '16px',
+                              boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.2)',
+                              minWidth: '250px'
+                            }}>
+                              <p style={{ margin: '0 0 12px 0', fontWeight: 'bold', color: colors.primary, fontSize: '16px', borderBottom: `2px solid ${colors.primary}20`, paddingBottom: '8px' }}>
+                                {data.month}
+                              </p>
+                              {salesEntries.length > 0 ? (
+                                <>
+                                  <div style={{ marginBottom: '12px' }}>
+                                    {salesEntries.map(([salesName, margin], idx) => (
+                                      <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '14px' }}>
+                                        <span style={{ color: '#6b7280', marginRight: '12px' }}>{salesName}:</span>
+                                        <span style={{ fontWeight: '600', color: '#1f2937' }}>{Math.round(margin * 100) / 100}%</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                  <div style={{ borderTop: `2px solid ${colors.primary}`, paddingTop: '8px', display: 'flex', justifyContent: 'space-between', fontWeight: 'bold' }}>
+                                    <span style={{ color: colors.primary }}>Total Margin:</span>
+                                    <span style={{ color: colors.primary }}>{data.marginRate}%</span>
+                                  </div>
+                                </>
+                              ) : (
+                                <p style={{ margin: 0, color: '#9ca3af', fontSize: '14px' }}>Tidak ada data</p>
+                              )}
+                            </div>
+                          );
+                        }
+                        return null;
                       }}
                     />
                     <Line 
