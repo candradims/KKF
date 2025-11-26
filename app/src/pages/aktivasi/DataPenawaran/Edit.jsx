@@ -59,6 +59,7 @@ const Edit = ({
 
     if (isOpen) {
       loadUserData();
+      setShowSuccessModal(false); // Reset success modal saat edit modal dibuka
     }
   }, [isOpen]);
 
