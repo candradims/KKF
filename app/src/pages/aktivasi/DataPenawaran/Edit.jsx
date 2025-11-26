@@ -1039,8 +1039,8 @@ const Edit = ({
                 }}
               >
                 {hasExistingData 
-                  ? `Data layanan telah berhasil diperbarui. Total RAB: ${formatCurrency(currentTotalRAB)}`
-                  : `Data layanan telah berhasil disimpan. Total RAB: ${formatCurrency(currentTotalRAB)}`
+                  ? `Data telah berhasil diperbarui. Total RAB: ${formatCurrency(currentTotalRAB)}`
+                  : `Data telah berhasil disimpan. Total RAB: ${formatCurrency(currentTotalRAB)}`
                 }
               </motion.p>
               
