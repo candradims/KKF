@@ -82,7 +82,9 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
   const handleEditClick = (rowId) => {
     const layanan = tabelPerhitungan.find(item => item.id === rowId);
     setSelectedLayanan(layanan);
-    setShowSuccessModal(true);
+    setSelectedPemasangan(''); // Reset pilihan pemasangan untuk layanan baru
+    setShowEditModal(false); // Pastikan edit modal tertutup
+    setShowSuccessModal(true); // Buka modal pilihan pemasangan
   };
 
   const handlePemasanganSelect = (pemasanganType) => {
