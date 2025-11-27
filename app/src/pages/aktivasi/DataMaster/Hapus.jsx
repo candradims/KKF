@@ -365,15 +365,7 @@ const Hapus = ({ isOpen, onClose, onDelete, initialData }) => {
                     position: 'relative'
                   }}
                 >
-                  <motion.div
-                    initial={{ scale: 0.85, opacity: 0, x: -20 }}
-                    animate={{ scale: 1, opacity: 1, x: 0 }}
-                    transition={{ 
-                      delay: 0.2, 
-                      duration: 0.5,
-                      type: "spring",
-                      stiffness: 300
-                    }}
+                  <div
                     style={{
                       background: `linear-gradient(135deg, 
                         rgba(0, 191, 202, 0.12) 0%, 
@@ -392,135 +384,39 @@ const Hapus = ({ isOpen, onClose, onDelete, initialData }) => {
                       overflow: 'hidden'
                     }}
                   >
-                    {/* Animated Background Pattern */}
+                    {/* Small Corner Decoration */}
                     <motion.div
-                      animate={{
-                        rotate: [0, 360],
-                        scale: [1, 1.1, 1]
-                      }}
-                      transition={{
-                        rotate: {
-                          duration: 20,
-                          repeat: Infinity,
-                          ease: "linear"
-                        },
-                        scale: {
-                          duration: 4,
-                          repeat: Infinity,
-                          ease: "easeInOut"
-                        }
-                      }}
+                      animate={{ rotate: [0, 90] }}
+                      transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
                       style={{
                         position: 'absolute',
-                        top: '-50%',
-                        right: '-50%',
-                        width: '200%',
-                        height: '200%',
-                        background: `radial-gradient(circle, 
-                          rgba(0, 191, 202, 0.05) 0%, 
-                          transparent 70%)`,
-                        pointerEvents: 'none'
-                      }}
-                    />
-
-                    {/* Floating Particles */}
-                    <motion.div
-                      animate={{
-                        y: [0, -10, 0],
-                        opacity: [0.3, 0.7, 0.3]
-                      }}
-                      transition={{
-                        duration: 3,
-                        repeat: Infinity,
-                        ease: "easeInOut"
-                      }}
-                      style={{
-                        position: 'absolute',
-                        top: '15px',
-                        left: '25px',
-                        width: '8px',
-                        height: '8px',
-                        borderRadius: '50%',
-                        background: colors.secondary,
-                        filter: 'blur(1px)'
-                      }}
-                    />
-                    <motion.div
-                      animate={{
-                        y: [0, -15, 0],
-                        opacity: [0.4, 0.8, 0.4]
-                      }}
-                      transition={{
-                        duration: 4,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: 0.5
-                      }}
-                      style={{
-                        position: 'absolute',
-                        top: '40px',
-                        right: '30px',
-                        width: '6px',
-                        height: '6px',
-                        borderRadius: '50%',
-                        background: colors.success,
-                        filter: 'blur(1px)'
-                      }}
-                    />
-
-                    {/* Pulsing Border Effect */}
-                    <motion.div
-                      animate={{
-                        opacity: [0.2, 0.5, 0.2],
-                        scale: [1, 1.02, 1]
-                      }}
-                      transition={{
-                        duration: 3,
-                        repeat: Infinity,
-                        ease: "easeInOut"
-                      }}
-                      style={{
-                        position: 'absolute',
-                        inset: '-3px',
-                        borderRadius: '23px',
+                        top: '10px',
+                        right: '10px',
+                        width: '40px',
+                        height: '40px',
                         background: `linear-gradient(135deg, 
-                          ${colors.secondary} 0%, 
-                          ${colors.success} 50%,
-                          ${colors.tertiary} 100%)`,
-                        opacity: 0.3,
-                        zIndex: 1,
-                        pointerEvents: 'none',
-                        filter: 'blur(2px)'
+                          rgba(0, 191, 202, 0.15) 0%, 
+                          transparent 70%)`,
+                        borderRadius: '8px',
+                        pointerEvents: 'none'
                       }}
                     />
 
                     <div style={{ position: 'relative', zIndex: 2 }}>
                       {/* Label with Icon */}
-                      <motion.label
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.3 }}
+                      <label
                         style={{
-                          display: 'block',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '12px',
                           fontSize: '16px',
                           fontWeight: '700',
                           color: colors.primary,
                           marginBottom: '16px',
-                          letterSpacing: '0.02em',
-                          alignItems: 'center',
-                          gap: '12px'
+                          letterSpacing: '0.02em'
                         }}
                       >
-                        <motion.div
-                          animate={{ 
-                            scale: [1, 1.2, 1],
-                            rotate: [0, 5, -5, 0]
-                          }}
-                          transition={{ 
-                            duration: 3, 
-                            repeat: Infinity,
-                            ease: "easeInOut" 
-                          }}
+                        <div
                           style={{
                             background: `linear-gradient(135deg, ${colors.secondary} 0%, ${colors.tertiary} 100%)`,
                             borderRadius: '10px',
@@ -531,33 +427,15 @@ const Hapus = ({ isOpen, onClose, onDelete, initialData }) => {
                           }}
                         >
                           <DollarSign size={18} color="white" />
-                        </motion.div>
+                        </div>
                         Harga Satuan
-                      </motion.label>
+                      </label>
                       
                       {/* Display Container */}
                       <div style={{ position: 'relative' }}>
-                        <motion.div 
-                          style={{
-                            position: 'absolute',
-                            left: '18px',
-                            top: '50%',
-                            transform: 'translateY(-50%)',
-                            color: colors.primary,
-                            transition: 'all 0.3s ease',
-                            zIndex: 1,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            height: '1px'
-                          }}
-                        >
-                          <DollarSign size={20} />
-                        </motion.div>
-                        
                         <div
                           style={{
-                            padding: '16px 16px 16px 52px',
+                            padding: '16px',
                             borderRadius: '12px',
                             border: '2px solid rgba(0, 191, 202, 0.3)',
                             fontSize: '16px',
@@ -571,11 +449,11 @@ const Hapus = ({ isOpen, onClose, onDelete, initialData }) => {
                             backdropFilter: 'blur(10px)'
                           }}
                         >
-                          Rp {formatNumber(formData.hargaSatuan)}
+                          {formData.hargaSatuan}
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 </motion.div>
 
                 {/* Action Buttons */}
