@@ -113,19 +113,18 @@ const Dashboard = () => {
 
   // Function to load total revenue data for all sales (superadmin view)
   const loadTotalRevenueData = async () => {
-    console.log('🎯 [SUPERADMIN DASHBOARD] loadTotalRevenueData function called');
     try {
       setLoadingRevenue(true);
-      
+      console.log('🔍 [SUPERADMIN DASHBOARD] Loading total revenue data for all sales...');
+
       const response = await penawaranAPI.getAll();
       
       if (response.success && response.data && Array.isArray(response.data)) {
         console.log(`📊 [SUPERADMIN DASHBOARD] Processing ${response.data.length} penawaran from all sales`);
-        
+
+        const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
         const monthlyRevenue = {};
         const monthlySalesDetails = {};
-        const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-        
         monthNames.forEach(month => {
           monthlyRevenue[month] = 0;
           monthlySalesDetails[month] = {};
@@ -138,10 +137,10 @@ const Dashboard = () => {
             salesUsersMap.set(user.id_user, user.nama_user);
           });
         }
-        
+
         let totalProfit = 0;
         let processedCount = 0;
-        
+
         for (const penawaran of response.data) {
           try {
             const hasilResponse = await penawaranAPI.getHasil(penawaran.id_penawaran);
@@ -159,54 +158,80 @@ const Dashboard = () => {
                     if (penawaran.tanggal_penawaran.includes('T')) {
                       date = new Date(penawaran.tanggal_penawaran);
                     } else if (penawaran.tanggal_penawaran.includes('-')) {
-                      date = new Date(penawaran.tanggal_penawaran);
+                      const parts = penawaran.tanggal_penawaran.split('-');
+                      if (parts[0].length === 4) {
+                        date = new Date(penawaran.tanggal_penawaran);
+                      } else {
+                        date = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+                      }
+                    } else if (penawaran.tanggal_penawaran.includes('/')) {
+                      const parts = penawaran.tanggal_penawaran.split('/');
+                      date = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
                     } else {
                       date = new Date(penawaran.tanggal_penawaran);
                     }
                     
                     if (!isNaN(date.getTime())) {
-                      const monthIndex = date.getMonth();
-                      monthName = monthNames[monthIndex];
-                      monthlyRevenue[monthName] += profit;
-                      
-                      const salesName = salesUsersMap.get(penawaran.id_user) || `Sales ${penawaran.id_user}`;
-                      if (!monthlySalesDetails[monthName][salesName]) {
-                        monthlySalesDetails[monthName][salesName] = 0;
-                      }
-                      monthlySalesDetails[monthName][salesName] += profit;
-                      
-                      totalProfit += profit;
-                      processedCount++;
+                      monthName = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
                     }
                   } catch (dateError) {
-                    console.error(`❌ [SUPERADMIN DASHBOARD] Error parsing date:`, dateError);
+                    console.log(`⚠️ [SUPERADMIN DASHBOARD] Date parsing error:`, dateError);
                   }
                 }
+                
+                if (!monthName || !monthNames.includes(monthName)) {
+                  const currentDate = new Date();
+                  monthName = currentDate.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+                }
+                
+                monthlyRevenue[monthName] += profit;
+                
+                const salesName = salesUsersMap.get(penawaran.id_user) || `Sales ${penawaran.id_user}`;
+                if (!monthlySalesDetails[monthName][salesName]) {
+                  monthlySalesDetails[monthName][salesName] = 0;
+                }
+                monthlySalesDetails[monthName][salesName] += profit;
+                
+                totalProfit += profit;
+                processedCount++;
               }
             }
-          } catch (hasilError) {
-            console.error(`❌ [SUPERADMIN DASHBOARD] Error getting hasil:`, hasilError);
+          } catch (error) {
+            console.error(`❌ [SUPERADMIN DASHBOARD] Error processing penawaran:`, error);
           }
         }
-        
+
         const chartData = monthNames.map(month => ({
-          month: month,
+          month,
           value: Math.round(monthlyRevenue[month]),
           salesDetails: monthlySalesDetails[month]
         }));
+
+        console.log('📊 [SUPERADMIN DASHBOARD] Final total revenue summary (All Sales):');
+        console.log('  - Total profit across all sales:', totalProfit.toLocaleString('id-ID'));
+        console.log('  - Penawaran processed:', processedCount);
         
         setTotalRevenueData(chartData);
       } else {
-        console.error('❌ [SUPERADMIN DASHBOARD] No data received from API');
-        const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-        const emptyData = monthNames.map(month => ({ month: month, value: 0 }));
-        setTotalRevenueData(emptyData);
+        console.log('❌ [SUPERADMIN DASHBOARD] No valid penawaran data received');
+        setTotalRevenueData([]);
       }
     } catch (error) {
       console.error('❌ [SUPERADMIN DASHBOARD] Error loading total revenue data:', error);
-      const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-      const emptyData = monthNames.map(month => ({ month: month, value: 0 }));
-      setTotalRevenueData(emptyData);
+      setTotalRevenueData([
+        { month: 'JAN', value: 0 },
+        { month: 'FEB', value: 0 },
+        { month: 'MAR', value: 0 },
+        { month: 'APR', value: 0 },
+        { month: 'MAY', value: 0 },
+        { month: 'JUN', value: 0 },
+        { month: 'JUL', value: 0 },
+        { month: 'AUG', value: 0 },
+        { month: 'SEP', value: 0 },
+        { month: 'OCT', value: 0 },
+        { month: 'NOV', value: 0 },
+        { month: 'DEC', value: 0 }
+      ]);
     } finally {
       setLoadingRevenue(false);
     }
