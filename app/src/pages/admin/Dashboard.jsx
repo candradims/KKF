@@ -1061,8 +1061,7 @@ const Dashboard = () => {
                 padding: '32px',
                 boxShadow: '0 20px 40px rgba(3, 91, 113, 0.1)',
                 border: '1px solid rgba(3, 91, 113, 0.1)',
-                transition: 'all 0.3s ease',
-                height: '416px'
+                transition: 'all 0.3s ease'
               }} onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-4px)';
                 e.currentTarget.style.boxShadow = '0 25px 50px rgba(3, 91, 113, 0.15)';
@@ -1178,6 +1177,27 @@ const Dashboard = () => {
                     </ResponsiveContainer>
                   )}
                 </div>
+                <div style={{
+                  marginTop: '20px',
+                  paddingTop: '20px',
+                  borderTop: '1px solid rgba(3, 91, 113, 0.1)'
+                }}>
+                  <div style={{
+                    fontSize: '28px',
+                    fontWeight: 'bold',
+                    color: colors.primary,
+                    marginBottom: '8px'
+                  }}>
+                    {loadingRevenue ? 'Loading...' : 
+                      `Rp ${(totalRevenueData.reduce((sum, item) => sum + (item.value || 0), 0)).toLocaleString('id-ID')}`
+                    }
+                  </div>
+                  <div style={{
+                    fontSize: '14px',
+                    color: '#6b7280',
+                    fontWeight: '500'
+                  }}>Current Period Value</div>
+                </div>
               </div>
 
               {/* Tren Margin */}
@@ -1187,8 +1207,7 @@ const Dashboard = () => {
                 padding: '32px',
                 boxShadow: '0 20px 40px rgba(3, 91, 113, 0.1)',
                 border: '1px solid rgba(3, 91, 113, 0.1)',
-                transition: 'all 0.3s ease',
-                height: '416px'
+                transition: 'all 0.3s ease'
               }} onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-4px)';
                 e.currentTarget.style.boxShadow = '0 25px 50px rgba(3, 91, 113, 0.15)';
@@ -1298,6 +1317,23 @@ const Dashboard = () => {
                       </LineChart>
                     </ResponsiveContainer>
                   )}
+                </div>
+                <div style={{
+                  marginTop: '20px',
+                  paddingTop: '20px',
+                  borderTop: '1px solid rgba(3, 91, 113, 0.1)'
+                }}>
+                  <div style={{
+                    fontSize: '28px',
+                    fontWeight: 'bold',
+                    color: colors.primary,
+                    marginBottom: '8px'
+                  }}>{currentMarginRate.toFixed(2)}%</div>
+                  <div style={{
+                    fontSize: '14px',
+                    color: '#6b7280',
+                    fontWeight: '500'
+                  }}>Total Akumulasi Margin (All Sales)</div>
                 </div>
               </div>
             </div>
