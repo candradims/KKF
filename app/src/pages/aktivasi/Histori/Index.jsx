@@ -244,19 +244,29 @@ const Index = () => {
         });
 
         const totalItems = transformedData.length;
-        const withTarifAkses = transformedData.filter(item => item.hasLayananWithTarifAkses).length;
-        
-        console.log("📊 FINAL Data Summary:");
-        console.log("📊 Total items:", totalItems);
-        console.log("📊 Dengan tarif akses:", withTarifAkses);
-        console.log("📊 Tanpa tarif akses:", totalItems - withTarifAkses);
 
-        const filteredData = transformedData.filter(item => item.hasLayananWithTarifAkses);
-        
-        setPenawaranData(filteredData);
-        console.log("✅ Data penawaran berhasil dimuat:", filteredData.length, 
-          "items (hanya yang memiliki tarif akses) dari total", 
-          totalItems, "items");
+        console.log("📊 FINAL Data Summary:", { totalItems });
+
+        const currentUser = getUserData();
+        const currentUserName = currentUser?.nama_user || null;
+
+        const filteredByPtl = transformedData.filter(item => {
+
+          const layananArr = item.rawData?.data_penawaran_layanan || [];
+          return layananArr.some(l => {
+            const tarif = l?.tarif_akses;
+            const namaPtl = l?.nama_ptl || null;
+            return tarif !== null && tarif !== undefined && tarif > 0 && namaPtl === currentUserName;
+          });
+        });
+
+        const withTarifAkses = filteredByPtl.length;
+
+        console.log("📊 Dengan tarif akses (oleh PTL ini):", withTarifAkses);
+        console.log("📊 Tanpa tarif akses atau bukan milik PTL ini:", totalItems - withTarifAkses);
+
+        setPenawaranData(filteredByPtl);
+        console.log("✅ Data penawaran berhasil dimuat (oleh PTL):", filteredByPtl.length);
         
       } else {
         throw new Error(result.message || 'Gagal memuat data penawaran');
