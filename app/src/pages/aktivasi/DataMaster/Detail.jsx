@@ -502,7 +502,7 @@ const Detail = ({ isOpen, onClose, initialData }) => {
                     boxShadow: `0 4px 15px rgba(3, 91, 113, 0.3)`
                   }}
                 >
-                  Tutup
+                  Batal
                 </motion.button>
               </div>
             </motion.div>
