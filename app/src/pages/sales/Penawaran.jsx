@@ -2247,7 +2247,7 @@ const Penawaran = () => {
                     letterSpacing: '0.02em'
                   }}
                 >
-                  OK
+                  Selesai
                 </motion.button>
 
                 {/* Close button */}
