@@ -207,30 +207,19 @@ const Penawaran = () => {
     setShowNoDataModal(false);
   };
 
-  const handleExportPDF = async () => {
+  // Export PDF untuk satu penawaran
+  const handleExportPDF = async (item) => {
     try {
-      console.log('Starting comprehensive PDF export...');
+      console.log('Starting PDF export for single penawaran:', item.id_penawaran);
       
-      // Filter data - hanya export yang status "Disetujui"
-      const approvedData = filteredData.filter(item => item.status === 'Disetujui');
-      console.log('Filtered data (approved only):', approvedData);
-      
-      if (approvedData.length === 0) {
+      // Cek apakah status disetujui
+      if (item.status !== 'Disetujui') {
         setShowNoDataModal(true);
         return;
       }
       
       const doc = new jsPDF();
       const currentDate = new Date().toLocaleDateString('id-ID');
-      
-      // Process each penawaran data
-      for (let dataIndex = 0; dataIndex < approvedData.length; dataIndex++) {
-        const item = approvedData[dataIndex];
-        
-        // Add new page for each penawaran except the first one
-        if (dataIndex > 0) {
-          doc.addPage();
-        }
         
         let yPosition = 20;
         
@@ -588,19 +577,19 @@ const Penawaran = () => {
         doc.text('Alya Fadhiyan', signatureX, signatureY + 20);
         doc.setFont(undefined, 'normal');
         
-        // Footer with page number
-        doc.setFontSize(8);
-        doc.setTextColor(150, 150, 150);
-        doc.text(
-          `Halaman ${dataIndex + 1} dari ${filteredData.length} | Data Penawaran - ${item.namaPelanggan || 'N/A'}`,
-          doc.internal.pageSize.width / 2,
-          doc.internal.pageSize.height - 10,
-          { align: 'center' }
-        );
-      }
+      // Footer with page number
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text(
+        `Data Penawaran - ${item.namaPelanggan || 'N/A'}`,
+        doc.internal.pageSize.width / 2,
+        doc.internal.pageSize.height - 10,
+        { align: 'center' }
+      );
       
       const safeDate = currentDate.replace(/[\/\\:*?"<>|]/g, '-');
-      const filename = `Detail_Penawaran_${safeDate}.pdf`;
+      const safePelanggan = (item.namaPelanggan || 'Unknown').replace(/[\/\\:*?"<>|]/g, '-');
+      const filename = `Penawaran_${safePelanggan}_${safeDate}.pdf`;
       
       console.log('Saving comprehensive PDF with filename:', filename);
       
@@ -1097,37 +1086,6 @@ const Penawaran = () => {
               alignItems: 'center',
               marginBottom: '24px'
             }}>
-              {/* Export PDF Button */}
-              <button
-                onClick={handleExportPDF}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '14px 29px',
-                  background: `linear-gradient(135deg, ${colors.tertiary} 0%, ${colors.accent1} 100%)`,
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '12px',
-                  cursor: 'pointer',
-                  fontSize: '15px',
-                  fontWeight: '600',
-                  transition: 'all 0.3s ease',
-                  boxShadow: `0 3px 8px ${colors.primary}30`,
-                  whiteSpace: 'nowrap'
-                }}
-                onMouseOver={(e) => {
-                  e.target.style.transform = 'translateY(-2px)';
-                  e.target.style.boxShadow = `0 5px 15px ${colors.primary}40`;
-                }}
-                onMouseOut={(e) => {
-                  e.target.style.transform = 'translateY(0)';
-                  e.target.style.boxShadow = `0 3px 8px ${colors.primary}30`;
-                }}
-              >
-                <Download size={18} />
-                Ekspor PDF
-              </button>
             </div>
 
             {/* Table Section */}
@@ -1628,6 +1586,49 @@ const Penawaran = () => {
                                 title="View Details"
                               >
                                 <Eye size={18} />
+                              </button>
+                              
+                              {/* Export PDF Button */}
+                              <button
+                                onClick={() => handleExportPDF(item)}
+                                style={{
+                                  background: item.status === 'Disetujui' 
+                                    ? `linear-gradient(135deg, ${colors.primary}15 0%, ${colors.primary}25 100%)`
+                                    : `${colors.gray200}`,
+                                  color: item.status === 'Disetujui' ? colors.primary : colors.gray400,
+                                  padding: '10px',
+                                  borderRadius: '10px',
+                                  border: item.status === 'Disetujui' 
+                                    ? `1px solid ${colors.primary}90`
+                                    : `1px solid ${colors.gray300}`,
+                                  cursor: item.status === 'Disetujui' ? 'pointer' : 'not-allowed',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  transition: 'all 0.3s ease',
+                                  boxShadow: item.status === 'Disetujui' ? `0 2px 8px ${colors.primary}20` : 'none',
+                                  opacity: item.status === 'Disetujui' ? 1 : 0.6
+                                }}
+                                onMouseOver={(e) => {
+                                  if (item.status === 'Disetujui') {
+                                    e.currentTarget.style.background = colors.primary;
+                                    e.currentTarget.style.color = 'white';
+                                    e.currentTarget.style.transform = 'translateY(-2px)';
+                                    e.currentTarget.style.boxShadow = `0 4px 12px ${colors.primary}40`;
+                                  }
+                                }}
+                                onMouseOut={(e) => {
+                                  if (item.status === 'Disetujui') {
+                                    e.currentTarget.style.background = `linear-gradient(135deg, ${colors.primary}15 0%, ${colors.primary}25 100%)`;
+                                    e.currentTarget.style.color = colors.primary;
+                                    e.currentTarget.style.transform = 'translateY(0)';
+                                    e.currentTarget.style.boxShadow = `0 2px 8px ${colors.primary}20`;
+                                  }
+                                }}
+                                title={item.status === 'Disetujui' ? 'Export PDF' : 'Hanya penawaran disetujui yang dapat diexport'}
+                                disabled={item.status !== 'Disetujui'}
+                              >
+                                <Download size={18} />
                               </button>
                             </div>
                           </td>
