@@ -714,13 +714,13 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
                   Konvensional
                 </motion.button>
 
-                {/* FFTH */}
+                {/* FTTH */}
                 <motion.button
                   whileHover={{ scale: 1.05, y: -2 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => handlePemasanganSelect('FFTH')}
+                  onClick={() => handlePemasanganSelect('FTTH')}
                   style={{
-                    background: selectedPemasangan === 'FFTH' 
+                    background: selectedPemasangan === 'FTTH' 
                       ? `linear-gradient(135deg, ${colors.success} 0%, ${colors.tertiary} 100%)`
                       : `linear-gradient(135deg, ${colors.secondary} 0%, ${colors.tertiary} 100%)`,
                     color: 'white',
@@ -736,7 +736,7 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
                     minWidth: '140px'
                   }}
                 >
-                  FFTH
+                  FTTH
                 </motion.button>
               </div>
 
