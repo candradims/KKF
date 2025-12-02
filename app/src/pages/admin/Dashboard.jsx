@@ -133,36 +133,48 @@ const Dashboard = () => {
               if (status !== 'ditolak' && profit > 0) {
                 let monthName = null;
                 
-                if (penawaran.tanggal_penawaran) {
+                // Use tanggal_dibuat (actual database column)
+                const tanggalValue = penawaran.tanggal_dibuat;
+                if (tanggalValue) {
                   try {
                     let date;
-                    if (penawaran.tanggal_penawaran.includes('T')) {
-                      date = new Date(penawaran.tanggal_penawaran);
-                    } else if (penawaran.tanggal_penawaran.includes('-')) {
-                      const parts = penawaran.tanggal_penawaran.split('-');
+                    const tanggalStr = String(tanggalValue).trim();
+                    console.log(`📅 [ADMIN DASHBOARD] Processing penawaran ${penawaran.id_penawaran} with tanggal_dibuat: ${tanggalStr}`);
+                    
+                    if (tanggalStr.includes('T')) {
+                      // ISO format: 2025-11-27T00:00:00
+                      date = new Date(tanggalStr);
+                    } else if (tanggalStr.includes('-')) {
+                      const parts = tanggalStr.split('-');
                       if (parts[0].length === 4) {
-                        date = new Date(penawaran.tanggal_penawaran);
+                        // Format: YYYY-MM-DD
+                        date = new Date(tanggalStr);
                       } else {
+                        // Format: DD-MM-YYYY
                         date = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
                       }
-                    } else if (penawaran.tanggal_penawaran.includes('/')) {
-                      const parts = penawaran.tanggal_penawaran.split('/');
+                    } else if (tanggalStr.includes('/')) {
+                      const parts = tanggalStr.split('/');
+                      // Format: DD/MM/YYYY
                       date = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
                     } else {
-                      date = new Date(penawaran.tanggal_penawaran);
+                      date = new Date(tanggalStr);
                     }
                     
                     if (!isNaN(date.getTime())) {
-                      monthName = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+                      const monthIndex = date.getMonth(); // 0-11
+                      monthName = monthNames[monthIndex];
+                      console.log(`📅 [ADMIN DASHBOARD] Penawaran ${penawaran.id_penawaran} tanggal: ${tanggalStr} -> Month: ${monthName}`);
                     }
                   } catch (dateError) {
-                    console.log(`⚠️ [ADMIN DASHBOARD] Date parsing error:`, dateError);
+                    console.log(`⚠️ [ADMIN DASHBOARD] Date parsing error for ${tanggalValue}:`, dateError);
                   }
                 }
                 
+                // Skip if we couldn't parse the date - don't fallback to current month
                 if (!monthName || !monthNames.includes(monthName)) {
-                  const currentDate = new Date();
-                  monthName = currentDate.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+                  console.log(`⚠️ [ADMIN DASHBOARD] Skipping penawaran ${penawaran.id_penawaran} - invalid date: ${tanggalValue}`);
+                  continue;
                 }
                 
                 monthlyRevenue[monthName] += profit;
@@ -259,36 +271,48 @@ const Dashboard = () => {
               if (status !== 'ditolak' && margin > 0) {
                 let monthName = null;
                 
-                if (penawaran.tanggal_penawaran) {
+                // Use tanggal_dibuat (actual database column)
+                const tanggalValue = penawaran.tanggal_dibuat;
+                if (tanggalValue) {
                   try {
                     let date;
-                    if (penawaran.tanggal_penawaran.includes('T')) {
-                      date = new Date(penawaran.tanggal_penawaran);
-                    } else if (penawaran.tanggal_penawaran.includes('-')) {
-                      const parts = penawaran.tanggal_penawaran.split('-');
+                    const tanggalStr = String(tanggalValue).trim();
+                    console.log(`📅 [ADMIN MARGIN] Processing penawaran ${penawaran.id_penawaran} with tanggal_dibuat: ${tanggalStr}`);
+                    
+                    if (tanggalStr.includes('T')) {
+                      // ISO format: 2025-11-27T00:00:00
+                      date = new Date(tanggalStr);
+                    } else if (tanggalStr.includes('-')) {
+                      const parts = tanggalStr.split('-');
                       if (parts[0].length === 4) {
-                        date = new Date(penawaran.tanggal_penawaran);
+                        // Format: YYYY-MM-DD
+                        date = new Date(tanggalStr);
                       } else {
+                        // Format: DD-MM-YYYY
                         date = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
                       }
-                    } else if (penawaran.tanggal_penawaran.includes('/')) {
-                      const parts = penawaran.tanggal_penawaran.split('/');
+                    } else if (tanggalStr.includes('/')) {
+                      const parts = tanggalStr.split('/');
+                      // Format: DD/MM/YYYY
                       date = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
                     } else {
-                      date = new Date(penawaran.tanggal_penawaran);
+                      date = new Date(tanggalStr);
                     }
                     
                     if (!isNaN(date.getTime())) {
-                      monthName = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+                      const monthIndex = date.getMonth(); // 0-11
+                      monthName = monthNames[monthIndex];
+                      console.log(`📅 [ADMIN MARGIN] Penawaran ${penawaran.id_penawaran} tanggal: ${tanggalStr} -> Month: ${monthName}`);
                     }
                   } catch (dateError) {
-                    console.log(`⚠️ [ADMIN MARGIN] Date parsing error:`, dateError);
+                    console.log(`⚠️ [ADMIN MARGIN] Date parsing error for ${tanggalValue}:`, dateError);
                   }
                 }
                 
+                // Skip if we couldn't parse the date - don't fallback to current month
                 if (!monthName || !monthNames.includes(monthName)) {
-                  const currentDate = new Date();
-                  monthName = currentDate.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+                  console.log(`⚠️ [ADMIN MARGIN] Skipping penawaran ${penawaran.id_penawaran} - invalid date: ${tanggalValue}`);
+                  continue;
                 }
                 
                 monthlyMargin[monthName] += margin;
@@ -868,7 +892,7 @@ const Dashboard = () => {
                   display: 'flex',
                   alignItems: 'center'
                 }}>
-                  {loadingRevenue ? 'Loading...' : `Rp ${getCurrentPeriodValue().toLocaleString('id-ID')}`}
+                  {loadingRevenue ? 'Loading...' : `Rp ${(totalRevenueData.reduce((sum, item) => sum + (item.value || 0), 0)).toLocaleString('id-ID')}`}
                 </div>
               </div>
               <div style={{
