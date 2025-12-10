@@ -7,7 +7,7 @@ cd kkf
 ```
 
 ## 🚀 Cara Menjalankan Aplikasi
-### 1. Menyiapkan Database PostgreSQL
+### 1. Menyiapkan Database Supabase
 Pastikan Anda menyesuaikan file .env di folder api:
 
 ```bash
