@@ -14,6 +14,6 @@ cd api
 npm install
 npm run dev
 3. Menjalankan Front End
-cd app
+cd apps
 npm install
 npm run dev
