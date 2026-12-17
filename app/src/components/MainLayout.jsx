@@ -1,10 +1,20 @@
 import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
+import { getRoleDestination, getUserData } from '../utils/auth';
 
 const MainLayout = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(true);        
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const { pathname } = useLocation();
+  const role = getUserData()?.role_user;
+  const destination = getRoleDestination(role);
+  if (!destination) return <Navigate to="/login" replace />;
+
+  const section = pathname.toLowerCase().split('/')[1];
+  if (section !== role.toLowerCase() && !(pathname === '/dashboard' && role === 'sales')) {
+    return <Navigate to={destination} replace />;
+  }
   
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);

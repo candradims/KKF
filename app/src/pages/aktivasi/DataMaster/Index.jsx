@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { API_CONFIG, getAuthHeaders, getUserData } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG, getUserData } from '../../../utils/api';
 import { Eye, Edit2, Trash2, Plus, FileSpreadsheet, RotateCcw, Search, Package, Filter, Calendar } from 'lucide-react';
 import TambahData from './Tambah';
 import EditData from './Edit';
@@ -68,7 +68,7 @@ const Index = () => {
 
   const fetchMasterData = async () => {
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi`);
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/master-aktivasi`);
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       
       const result = await response.json();
@@ -174,13 +174,9 @@ const Index = () => {
       if (!userData) {
         throw new Error('Pengguna belum terotentikasi');
       }
-      const headers = getAuthHeaders();
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/master-aktivasi`, {
         method: 'POST',
-        headers: {
-          ...headers
-        },
         body: JSON.stringify(requestBody)
       });
 
@@ -260,13 +256,9 @@ const Index = () => {
       if (!userData) {
         throw new Error('Pengguna belum terotentikasi');
       }
-      const headers = getAuthHeaders();
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi/${idToUse}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/master-aktivasi/${idToUse}`, {
         method: 'PUT',
-        headers: {
-          ...headers
-        },
         body: JSON.stringify(updatePayload),
       });
 
@@ -304,13 +296,9 @@ const Index = () => {
       if (!userData) {
         throw new Error('Pengguna belum terotentikasi');
       }
-      const headers = getAuthHeaders();
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi/${dataId}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/master-aktivasi/${dataId}`, {
         method: 'DELETE',
-        headers: {
-          ...headers
-        },
       });
 
       if (!response.ok) {

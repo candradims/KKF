@@ -1,3 +1,7 @@
+import { clearAuthSession, getAuthToken } from "./auth";
+
+export { getUserData } from "./auth";
+
 // API Configuration
 export const API_CONFIG = {
   BASE_URL: import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api",
@@ -19,109 +23,43 @@ export const API_CONFIG = {
   },
 };
 
-// API Helper Functions
-export const getAuthToken = () => {
-  // For now, we'll use userData from localStorage since JWT is not implemented yet
-  const userData = localStorage.getItem("userData");
-  if (userData) {
-    try {
-      const parsedData = JSON.parse(userData);
-      return parsedData.id_user; // Return user ID as a simple token
-    } catch (error) {
-      console.error("Error parsing user data:", error);
-      return null;
-    }
-  }
-  return null;
-};
-
-export const getUserData = () => {
-  const userData = localStorage.getItem("userData");
-  if (userData) {
-    try {
-      return JSON.parse(userData);
-    } catch (error) {
-      console.error("Error parsing user data:", error);
-      return null;
-    }
-  }
-  return null;
-};
-
-export const getAuthHeaders = () => {
-  const userData = getUserData();
-  if (!userData) {
-    throw new Error("User data tidak ditemukan. Silakan login kembali.");
+// Attach the JWT only to requests that use the authenticated API client.
+export const authenticatedFetch = async (url, options = {}) => {
+  const token = getAuthToken();
+  if (!token) {
+    clearAuthSession();
+    window.location.replace("/login");
+    throw new Error("Sesi kedaluwarsa. Silakan masuk kembali.");
   }
 
-  console.log("🔐 Auth headers being sent:", {
-    "X-User-ID": userData.id_user.toString(),
-    "X-User-Role": userData.role_user,
-    "X-User-Email": userData.email_user,
-  });
+  const headers = new Headers(options.headers);
+  headers.set("Authorization", `Bearer ${token}`);
+  if (options.body != null && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  const response = await fetch(url, { ...options, headers });
 
-  console.log("🔍 Full userData from localStorage:", userData);
+  if (response.status === 401 && (getAuthToken() ?? token) === token) {
+    clearAuthSession();
+    window.location.replace("/login");
+  }
 
-  return {
-    "Content-Type": "application/json",
-    // Send user info in headers for authentication (temporary solution)
-    "X-User-ID": userData.id_user.toString(),
-    "X-User-Role": userData.role_user,
-    "X-User-Email": userData.email_user,
-  };
+  return response;
 };
 
 export const apiRequest = async (url, options = {}) => {
-  const defaultOptions = {
-    headers: getAuthHeaders(),
-  };
+  const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}${url}`, options);
+  const responseData = response.headers.get("content-type")?.includes("application/json")
+    ? await response.json()
+    : await response.text();
 
-  const mergedOptions = {
-    ...defaultOptions,
-    ...options,
-    headers: {
-      ...defaultOptions.headers,
-      ...options.headers,
-    },
-  };
-
-  try {
-    console.log(
-      `🌐 Making API ${options.method || "GET"} request to:`,
-      `${API_CONFIG.BASE_URL}${url}`
-    );
-    console.log("🌐 Request options:", {
-      method: mergedOptions.method || "GET",
-      headers: mergedOptions.headers,
-    });
-
-    const response = await fetch(`${API_CONFIG.BASE_URL}${url}`, mergedOptions);
-
-    // Try to parse the response body regardless of status
-    let responseData;
-    const contentType = response.headers.get("content-type");
-
-    if (contentType && contentType.includes("application/json")) {
-      responseData = await response.json();
-    } else {
-      responseData = await response.text();
-    }
-
-    if (!response.ok) {
-      // Enhanced error with response data
-      const enhancedError = new Error(`HTTP error! status: ${response.status}`);
-      enhancedError.status = response.status;
-      enhancedError.responseData = responseData;
-      throw enhancedError;
-    }
-
-    console.log("🌐 API Response:", responseData);
-    return responseData;
-  } catch (error) {
-    console.error("❌ API Request Error:", error);
-    console.error("❌ Error details:", error.responseData || error.message);
+  if (!response.ok) {
+    const error = new Error(`HTTP error! status: ${response.status}`);
+    error.status = response.status;
+    error.responseData = responseData;
     throw error;
   }
+  return responseData;
 };
 
 // Specific API functions for Penawaran

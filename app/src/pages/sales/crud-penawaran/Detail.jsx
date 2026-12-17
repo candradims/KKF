@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
-import { API_CONFIG, pengeluaranAPI, getUserData, getAuthHeaders } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG, pengeluaranAPI, getUserData } from '../../../utils/api';
 
 // Helper function untuk konversi diskon
 const convertDiscountToPercentage = (discount) => {
@@ -40,14 +40,8 @@ const DetailPenawaran = ({ isOpen, onClose, detailData, refreshTrigger }) => {
     try {
       console.log("🔍 Loading full detail data for penawaran:", detailData.id_penawaran);
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${detailData.id_penawaran}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${detailData.id_penawaran}`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-User-ID': getUserData().id_user.toString(),
-          'X-User-Role': getUserData().role_user,
-          'X-User-Email': getUserData().email_user
-        }
       });
 
       if (!response.ok) {
@@ -120,11 +114,9 @@ const DetailPenawaran = ({ isOpen, onClose, detailData, refreshTrigger }) => {
         return;
       }
       
-      const headers = getAuthHeaders();
       // Try to get existing hasil penawaran first
-      let response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/hasil`, {
+      let response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/hasil`, {
         method: 'GET',
-        headers: headers
       });
       
       // If no existing hasil found, calculate it
@@ -167,12 +159,8 @@ const DetailPenawaran = ({ isOpen, onClose, detailData, refreshTrigger }) => {
           totalHargaFinal
         });
         
-        response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/calculate`, {
+        response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/calculate`, {
           method: 'POST',
-          headers: {
-            ...headers,
-            'Content-Type': 'application/json'
-          },
           body: JSON.stringify({
             totalPerBulanHargaDasar: totalHargaDasar,
             totalPerBulanHargaFinal: totalHargaFinal
@@ -227,25 +215,11 @@ const DetailPenawaran = ({ isOpen, onClose, detailData, refreshTrigger }) => {
       
       console.log('User data:', userData);
       
-      // Get auth headers using utility function
-      let headers;
-      try {
-        headers = getAuthHeaders();
-        console.log('Auth headers:', headers);
-      } catch (authError) {
-        console.error('Error getting auth headers:', authError);
-        setErrorPengeluaran('Gagal mendapatkan data autentikasi. Silakan login kembali.');
-        return;
-      }
-      
       // Using the existing API endpoint for pengeluaran by penawaran ID
       const url = `${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${penawaranId}`;
       console.log('📡 Making request to:', url);
-      console.log('📡 With headers:', headers);
       
-      const response = await fetch(url, {
-        headers: headers
-      });
+      const response = await authenticatedFetch(url);
       
       console.log('API Response status:', response.status);
       

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { API_CONFIG } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG } from '../../../utils/api';
 import { Eye, Edit2, Trash2, Plus, RotateCcw, Filter, Calendar, FileSpreadsheet } from 'lucide-react';
 import TambahLayanan from './TambahLayanan';
 import EditLayanan from './EditLayanan';
@@ -48,7 +48,7 @@ const Index = () => {
     try {
       console.log("🔍 Fetching layanan data from API");
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan/public`);
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/layanan/public`);
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       
       const result = await response.json();
@@ -89,11 +89,8 @@ const Index = () => {
     try {
       console.log("💾 Saving new layanan:", newData);
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan/public`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/layanan/public`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           nama_layanan: newData.namaLayanan,
           jenis_layanan: newData.jenisLayanan,
@@ -139,11 +136,8 @@ const Index = () => {
         throw new Error("Layanan ID tidak ditemukan");
       }
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan/public/${selectedLayanan.id}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/layanan/public/${selectedLayanan.id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           nama_layanan: updatedData.namaLayanan,
           jenis_layanan: updatedData.jenisLayanan,
@@ -196,11 +190,8 @@ const Index = () => {
     try {
       console.log("🗑️ Deleting layanan with ID:", layananId);
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan/public/${layananId}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/layanan/public/${layananId}`, {
         method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        },
       });
 
       if (!response.ok) {

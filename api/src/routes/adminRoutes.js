@@ -3,6 +3,7 @@ import { AdminController } from "../controllers/AdminController.js";
 import { authenticate, adminOnly } from "../middleware/auth.js";
 
 const router = express.Router();
+router.use(authenticate, adminOnly);
 
 // Rute manajemen pengguna
 router.get("/users/roles", AdminController.getRoles);

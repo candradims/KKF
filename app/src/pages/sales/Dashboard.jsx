@@ -16,7 +16,7 @@ import {
   ComposedChart
 } from 'recharts';
 import { TrendingUp, Users, DollarSign, BarChart3, X, Clock, CheckCircle, XCircle, ChevronDown, Target, Calendar, PieChart as PieChartIcon, Activity } from 'lucide-react';
-import { penawaranAPI, getUserData, getAuthHeaders } from '../../utils/api';
+import { penawaranAPI, getUserData } from '../../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const Dashboard = () => {

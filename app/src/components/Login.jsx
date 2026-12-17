@@ -4,20 +4,15 @@ import loginImage from '../assets/Login.png';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from "lucide-react";
 import { API_CONFIG } from '../utils/api';
-
-const roleDestinations = new Map([
-  ['sales', '/sales/dashboard'],
-  ['admin', '/admin/dashboard'],
-  ['superAdmin', '/superAdmin/dashboard'],
-  ['aktivasi', '/aktivasi/data-penawaran']
-]);
+import { getRoleDestination, saveAuthSession } from '../utils/auth';
 
 const Login = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    email: '',
+  const [formData, setFormData] = useState(() => ({
+    email: localStorage.getItem('kkfEmail') || '',
     password: ''
-  });
+  }));
+  const [rememberEmail, setRememberEmail] = useState(() => Boolean(localStorage.getItem('kkfEmail')));
 
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
@@ -296,7 +291,7 @@ const Login = () => {
       const result = await response.json();
 
       if (response.ok && result.success) {
-        const destination = roleDestinations.get(result.data?.role_user);
+        const destination = getRoleDestination(result.data?.role_user);
         if (!destination) {
           setMessage({ type: 'error', text: 'Role akun belum didukung. Hubungi administrator.' });
           return;
@@ -308,8 +303,15 @@ const Login = () => {
           email_user: result.data.email_user || result.data.email || formData.email
         };
         
-        localStorage.setItem('userData', JSON.stringify(userDataToStore));
-        localStorage.setItem('userRole', userDataToStore.role_user);
+        if (typeof result.access_token !== 'string' || !result.access_token ||
+            !Number.isFinite(result.expires_at) || result.expires_at <= Date.now()) {
+          setMessage({ type: 'error', text: 'Server tidak mengirim sesi yang valid. Silakan masuk kembali.' });
+          return;
+        }
+
+        saveAuthSession(result.access_token, result.expires_at, userDataToStore);
+        if (rememberEmail) localStorage.setItem('kkfEmail', formData.email);
+        else localStorage.removeItem('kkfEmail');
         
         setLoginSuccess({ name: userDataToStore.nama_user, destination });
       } else {
@@ -1189,22 +1191,19 @@ const Login = () => {
                 <div style={{ position: 'relative' }}>
                   <input
                     type="checkbox"
+                    checked={rememberEmail}
                     style={{
                       width: '1.25rem',
                       height: '1.25rem',
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                      border: `2px solid rgba(255, 255, 255, 0.2)`,
+                      backgroundColor: rememberEmail ? colors.secondary : 'rgba(255, 255, 255, 0.1)',
+                      border: `2px solid ${rememberEmail ? colors.secondary : 'rgba(255, 255, 255, 0.2)'}`,
                       borderRadius: '6px',
                       cursor: 'pointer',
                       transition: 'all 0.3s ease',
                       appearance: 'none',
                       position: 'relative'
                     }}
-                    onChange={(e) => {
-                      const checked = e.target.checked;
-                      e.target.style.backgroundColor = checked ? colors.secondary : 'rgba(255, 255, 255, 0.1)';
-                      e.target.style.borderColor = checked ? colors.secondary : 'rgba(255, 255, 255, 0.2)';
-                    }}
+                    onChange={(e) => setRememberEmail(e.target.checked)}
                   />
                   <div style={{
                     position: 'absolute',
@@ -1220,7 +1219,7 @@ const Login = () => {
                     ✓
                   </div>
                 </div>
-                Ingat Saya
+                Ingat Email
               </label>
 
               <button

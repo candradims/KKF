@@ -3,7 +3,7 @@ import { Eye, Plus, RotateCcw, Download, Filter, Calendar, Check, X, MapPin } fr
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import Detail from './crud-penawaran/Detail';
-import { API_CONFIG, penawaranAPI, getUserData } from '../../utils/api';
+import { authenticatedFetch, API_CONFIG, penawaranAPI, getUserData } from '../../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Helper function untuk konversi diskon
@@ -137,13 +137,6 @@ const Penawaran = () => {
       console.error('❌ Error fetching penawaran data:', err);
       setError(err.message);
       setPenawaranData([]);
-      
-      if (err.message.includes('terautentikasi') || err.message.includes('authentication')) {
-        alert('Sesi Anda telah berakhir. Silakan login kembali.');
-        localStorage.removeItem('userData');
-        localStorage.removeItem('userRole');
-        window.location.href = '/login';
-      }
     } finally {
       setIsLoading(false);
     }
@@ -274,15 +267,8 @@ const Penawaran = () => {
           console.log(`📥 Fetching details for penawaran ID: ${item.id_penawaran}`);
           
           // Fetch full detail using direct fetch (same as Detail.jsx)
-          const userData = getUserData();
-          const detailResponse = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${item.id_penawaran}`, {
+          const detailResponse = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${item.id_penawaran}`, {
             method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-User-ID': userData.id_user.toString(),
-              'X-User-Role': userData.role_user,
-              'X-User-Email': userData.email_user
-            }
           });
           
           if (!detailResponse.ok) {
@@ -301,14 +287,8 @@ const Penawaran = () => {
           try {
             const userData = getUserData();
             if (userData) {
-              const response = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${item.id_penawaran}`, {
+              const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${item.id_penawaran}`, {
                 method: 'GET',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'X-User-ID': userData.id_user.toString(),
-                  'X-User-Role': userData.role_user,
-                  'X-User-Email': userData.email_user
-                }
               });
               
               console.log('📦 Pengeluaran Response Status:', response.status);

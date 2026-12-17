@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import { API_CONFIG } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG } from '../../../utils/api';
 import { Upload, Check, X, FileSpreadsheet, Download } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import * as XLSX from 'xlsx'; 
@@ -443,11 +443,8 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
         }
 
 
-        const response = await fetch(`${API_CONFIG.BASE_URL}/admin/users/import`, {
+        const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/admin/users/import`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
           body: JSON.stringify({ users: validUsers }),
         });
 

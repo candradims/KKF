@@ -3,16 +3,14 @@ import { LayananController } from "../controllers/LayananController.js";
 import { authenticate, adminOnly, adminOrSales } from "../middleware/auth.js";
 
 const router = express.Router();
-
-// Route publik untuk testing (tanpa autentikasi)
-router.get("/public", LayananController.getAllLayanan);
-router.post("/public", LayananController.createLayanan);
-router.put("/public/:id", LayananController.updateLayanan);
-router.delete("/public/:id", LayananController.deleteLayanan);
-router.post("/public/import", LayananController.importLayanan);
-
-// Semua rute memerlukan autentikasi
 router.use(authenticate);
+
+// Pertahankan URL yang dipakai frontend lama dengan aturan akses yang sama.
+router.get("/public", adminOrSales, LayananController.getAllLayanan);
+router.post("/public", adminOnly, LayananController.createLayanan);
+router.put("/public/:id", adminOnly, LayananController.updateLayanan);
+router.delete("/public/:id", adminOnly, LayananController.deleteLayanan);
+router.post("/public/import", adminOnly, LayananController.importLayanan);
 
 // Rute yang dapat diakses oleh admin dan sales
 router.get("/", adminOrSales, LayananController.getAllLayanan);

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { API_CONFIG } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG } from '../../../utils/api';
 import { Upload, Check, X, FileSpreadsheet, Download } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import * as XLSX from 'xlsx'; 
@@ -450,15 +450,9 @@ const parseExcel = (file) => {
 
       console.log("✅ Valid layanan ready for import:", validLayanan);
 
-      // DAPATKAN HEADERS AUTHENTICATION DARI LOCALSTORAGE ATAU CONTEXT
-      const authHeaders = getAuthHeaders();
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan/public/import`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/layanan/public/import`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...authHeaders // TAMBAHKAN HEADERS AUTH DI SINI
-        },
         body: JSON.stringify({ layanan: validLayanan }),
       });
 
@@ -493,32 +487,6 @@ const parseExcel = (file) => {
   }
 };
 
-// FUNGSI UNTUK MENDAPATKAN AUTH HEADERS
-const getAuthHeaders = () => {
-  // Cara 1: Jika menggunakan localStorage/context
-  try {
-    const userData = localStorage.getItem('user');
-    if (userData) {
-      const user = JSON.parse(userData);
-      return {
-        'X-User-ID': user.id || '',
-        'X-User-Role': user.role || '',
-        'X-User-Email': user.email || ''
-      };
-    }
-  } catch (error) {
-    console.error('Error getting auth headers:', error);
-  }
-
-  // Cara 2: Jika menggunakan context/react state
-  // return {
-  //   'X-User-ID': 'your-user-id',
-  //   'X-User-Role': 'admin', // atau 'sales'
-  //   'X-User-Email': 'user@example.com'
-  // };
-
-  return {}; // fallback jika tidak ada auth data
-};
   const handleCloseModal = () => {
     setFile(null);
     setIsLoading(false);

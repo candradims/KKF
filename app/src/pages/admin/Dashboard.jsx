@@ -16,7 +16,7 @@ import {
   ComposedChart
 } from 'recharts';
 import { TrendingUp, Users, DollarSign, BarChart3, X, Clock, CheckCircle, XCircle, ChevronDown, Target, Calendar, PieChart as PieChartIcon, Activity, Crown, Award, Star } from 'lucide-react';
-import { API_CONFIG, penawaranAPI, adminAPI, getAuthHeaders } from '../../utils/api';
+import { authenticatedFetch, API_CONFIG, penawaranAPI, adminAPI } from '../../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const Dashboard = () => {
@@ -51,17 +51,9 @@ const Dashboard = () => {
     setError(null);
     
     try {
-      const authHeaders = getAuthHeaders();
-      if (!authHeaders) {
-        throw new Error('User not authenticated');
-      }
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/dashboard/stats`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/dashboard/stats`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          ...authHeaders
-        }
       });
 
       if (!response.ok) {

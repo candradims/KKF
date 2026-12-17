@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { X, Plus, Calculator, Check, User, FileText, ClipboardList, BarChart3, DollarSign, Package, Settings, MapPin } from "lucide-react";
-import { API_CONFIG, getUserData, adminAPI } from "../../../utils/api";
+import { authenticatedFetch, API_CONFIG, getUserData, adminAPI } from "../../../utils/api";
 import { motion, AnimatePresence } from "framer-motion";
 
 const layananOptions = [
@@ -381,14 +381,8 @@ const Tambah = ({ isOpen, onClose, onSave }) => {
         return;
       }
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/layanan`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-User-ID': userData.id_user.toString(),
-          'X-User-Role': userData.role_user,
-          'X-User-Email': userData.email_user
-        }
       });
 
       console.log('📡 API Response status:', response.status);

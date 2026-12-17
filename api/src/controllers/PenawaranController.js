@@ -1435,7 +1435,6 @@ export class PenawaranController {
   static async updateDiscount(req, res) {
     try {
       console.log("🎯 updateDiscount called");
-      console.log("🎯 Request headers:", req.headers);
       console.log("🎯 Request params:", req.params);
       console.log("🎯 Request body:", req.body);
       console.log("🎯 Request body type:", typeof req.body);

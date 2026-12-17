@@ -1,5 +1,6 @@
 import { UserModel } from "../models/UserModel.js";
 import { isPasswordHash, verifyPassword } from "../utils/password.js";
+import { issueAccessToken } from "../utils/jwt.js";
 
 export class AuthController {
   // Login
@@ -7,7 +8,7 @@ export class AuthController {
     try {
       const { email_user, kata_sandi } = req.body ?? {};
 
-      if (!email_user || typeof kata_sandi !== "string" || !kata_sandi) {
+      if (typeof email_user !== "string" || !email_user || typeof kata_sandi !== "string" || !kata_sandi) {
         return res.status(400).json({
           success: false,
           message: "Email dan kata sandi wajib diisi",
@@ -32,11 +33,15 @@ export class AuthController {
         });
       }
 
-      if (!isPasswordHash(user.kata_sandi) && !(await UserModel.upgradeLegacyPassword(user))) {
-        return res.status(409).json({
-          success: false,
-          message: "Data pengguna berubah. Silakan masuk kembali.",
-        });
+      if (!isPasswordHash(user.kata_sandi)) {
+        const upgradedUser = await UserModel.upgradeLegacyPassword(user);
+        if (!upgradedUser) {
+          return res.status(409).json({
+            success: false,
+            message: "Data pengguna berubah. Silakan masuk kembali.",
+          });
+        }
+        user.updated_at = upgradedUser.updated_at;
       }
 
       const userResponse = {
@@ -49,9 +54,10 @@ export class AuthController {
         updated_at: user.updated_at,
       };
 
-      res.status(200).json({
+      res.set("Cache-Control", "no-store").status(200).json({
         success: true,
         data: userResponse,
+        ...issueAccessToken(user),
       });
     } catch (error) {
       console.error("❌ Login error:", error);
@@ -77,47 +83,6 @@ export class AuthController {
       res.status(500).json({
         success: false,
         message: "Gagal mengambil profil",
-        error: error.message,
-      });
-    }
-  }
-
-  static async resetPassword(req, res) {
-    try {
-      const { email_user, new_password } = req.body ?? {};
-
-      if (!email_user || typeof new_password !== "string" || !new_password) {
-        return res.status(400).json({
-          success: false,
-          message: "Email dan password baru wajib diisi",
-        });
-      }
-
-      const user = await UserModel.getUserByEmail(email_user);
-      if (!user) {
-        return res.status(404).json({
-          success: false,
-          message: "Pengguna dengan email ini tidak ditemukan",
-        });
-      }
-
-      const updatedUser = await UserModel.updateUser(user.id_user, {
-        kata_sandi: new_password,
-      });
-
-      res.status(200).json({
-        success: true,
-        message: "Password berhasil diperbarui",
-        data: {
-          id_user: updatedUser[0].id_user,
-          email_user: updatedUser[0].email_user,
-        },
-      });
-    } catch (error) {
-      console.error("❌ Reset password error:", error);
-      res.status(500).json({
-        success: false,
-        message: "Gagal reset password",
         error: error.message,
       });
     }

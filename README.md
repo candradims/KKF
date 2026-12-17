@@ -19,6 +19,7 @@ Buka `api/.env` dan ganti nilai contoh dengan konfigurasi proyek Supabase KKF.
 
 - `SUPABASE_URL` diisi dengan **Project URL** dari menu **Connect**.
 - `SUPABASE_ANON_KEY` diisi dengan key **anon** atau **Publishable key** dari **Settings → API Keys** di proyek yang sama.
+- `JWT_SECRET` diisi dengan kunci acak khusus backend. Buat nilainya dengan `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` dan simpan di `api/.env`.
 - Docker Compose menetapkan `PORT` internal backend ke `3000`.
 
 ### 2. Menjalankan dengan Docker Compose
@@ -32,6 +33,8 @@ docker compose up --build -d
 Buka `http://localhost:8081` untuk menggunakan aplikasi dan `http://localhost:8081/api/health` untuk memeriksa status API. Atur variabel `KKF_HTTP_PORT` sebelum menjalankan Compose jika perlu memakai port host lain.
 
 Nginx menyajikan frontend dan meneruskan permintaan `/api/` ke container Express. Backend memakai proyek Supabase yang dikonfigurasi di `api/.env`.
+
+Masuk kembali setelah memperbarui aplikasi. JWT berlaku selama satu jam. Jika lupa kata sandi, hubungi administrator KKF untuk memverifikasi akun dan memperbarui kata sandi melalui halaman Data User.
 
 ```bash
 docker compose logs -f

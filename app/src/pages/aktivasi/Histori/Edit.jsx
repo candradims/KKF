@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Package, MapPin, Building, User, DollarSign, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { API_CONFIG, getUserData, getAuthHeaders } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG, getUserData } from '../../../utils/api';
 
 const Edit = ({ 
   isOpen, 
@@ -93,9 +93,8 @@ const Edit = ({
       setLoading(true);
       console.log("🔄 Loading master services untuk pemasangan:", selectedPemasangan);
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi?jenis_pemasangan=${selectedPemasangan}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/master-aktivasi?jenis_pemasangan=${selectedPemasangan}`, {
         method: 'GET',
-        headers: getAuthHeaders()
       });
 
       if (!response.ok) {
@@ -212,14 +211,10 @@ const Edit = ({
       console.log("🔑 ID Penawaran Layanan:", layananData?.id);
 
       // Use new endpoint: PUT /api/penawaran/layanan/:id/tarif-akses
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_CONFIG.BASE_URL}/penawaran/layanan/${layananData?.id}/tarif-akses`,
         {
           method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            ...getAuthHeaders()
-          },
           body: JSON.stringify(dataToSave)
         }
       );

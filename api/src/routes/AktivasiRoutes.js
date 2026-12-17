@@ -3,36 +3,20 @@ import { AktivasiController } from "../controllers/AktivasiController.js";
 import {
   authenticate,
   aktivasiOnly,
-  adminOrSales,
 } from "../middleware/auth.js";
 
 const router = express.Router();
+router.use(authenticate);
 
-// Public endpoints (list & get)
 router.get("/", AktivasiController.getAllAktivasi);
 router.get("/:id", AktivasiController.getAktivasiById);
 // Debug (dev only)
-router.get("/debug/raw", AktivasiController.getRawAktivasi);
+router.get("/debug/raw", aktivasiOnly, AktivasiController.getRawAktivasi);
 
-// Protected endpoints for admin (require authentication first)
-router.post("/", authenticate, aktivasiOnly, AktivasiController.createAktivasi);
-router.put(
-  "/:id",
-  authenticate,
-  aktivasiOnly,
-  AktivasiController.updateAktivasi
-);
-router.delete(
-  "/:id",
-  authenticate,
-  aktivasiOnly,
-  AktivasiController.deleteAktivasi
-);
-router.post(
-  "/import",
-  authenticate,
-  aktivasiOnly,
-  AktivasiController.importAktivasi
-);
+router.use(aktivasiOnly);
+router.post("/", AktivasiController.createAktivasi);
+router.put("/:id", AktivasiController.updateAktivasi);
+router.delete("/:id", AktivasiController.deleteAktivasi);
+router.post("/import", AktivasiController.importAktivasi);
 
 export default router;

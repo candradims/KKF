@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { getUserData } from '../utils/auth';
 import { Notifications, Settings, AccountCircle, Menu } from '@mui/icons-material';
 
 const Navbar = ({ isSidebarOpen, toggleSidebar }) => {
@@ -7,54 +8,15 @@ const Navbar = ({ isSidebarOpen, toggleSidebar }) => {
   const location = useLocation();
   const [pageTitle, setPageTitle] = useState("Dashboard");
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [userRole, setUserRole] = useState("admin");
-  const [userName, setUserName] = useState("");
-  const [userEmail, setUserEmail] = useState("");
+  const user = getUserData();
+  const userRole = user?.role_user;
+  const userEmail = user?.email_user || "";
+  const userName = user?.nama_user || userEmail || "User";
 
   useEffect(() => {
-    const userDataString = localStorage.getItem("userData");
-    console.log("Raw userData from localStorage:", userDataString);
-    
-    let userData = {};
-    try {
-      userData = userDataString ? JSON.parse(userDataString) : {};
-    } catch (error) {
-      console.error("Error parsing userData:", error);
-    }
-    
-    console.log("Parsed userData:", userData);
-    
-    console.log("Available keys in userData:", Object.keys(userData));
-    
-    const userName = userData.nama_user || userData.nama || userData.name || 
-                    userData.email_user || userData.email || "User";
-    
-    const userEmail = userData.email_user || userData.email || "";
-    
-    console.log("Extracted user info:", { userName, userEmail });
-    
-    setUserName(userName);
-    setUserEmail(userEmail);
-    
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    const path = location.pathname.toLowerCase();
-    if (path.startsWith("/sales")) {
-      setUserRole("sales");
-    } else if (path.startsWith("/admin")) {
-      setUserRole("admin");
-    } else if (path.startsWith("/superadmin")) {
-      setUserRole("superAdmin");
-    } else if (path.startsWith("/aktivasi")) {
-      setUserRole("aktivasi");
-    }
-  }, [location.pathname]);
 
   useEffect(() => {
     const routeTitles = {

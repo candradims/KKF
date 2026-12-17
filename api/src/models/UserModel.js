@@ -74,10 +74,10 @@ export class UserModel {
     const { data, error } = await (user.updated_at == null
       ? query.is("updated_at", null)
       : query.eq("updated_at", user.updated_at))
-      .select("id_user");
+      .select("updated_at");
 
     if (error) throw new Error(`Gagal memigrasikan kata sandi (${error.code})`);
-    return data.length === 1;
+    return data[0] ?? null;
   }
 
   // Buat pengguna baru

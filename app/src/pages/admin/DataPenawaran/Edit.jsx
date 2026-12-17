@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { X, Plus, Calculator, Check, User, FileText, ClipboardList, BarChart3, DollarSign, Package, Settings, MapPin } from "lucide-react";
-import { API_CONFIG, getUserData, getAuthHeaders, adminAPI } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG, getUserData, adminAPI } from '../../../utils/api';
 import { motion, AnimatePresence } from "framer-motion";
 
 const layananOptions = [
@@ -389,14 +389,8 @@ const Edit = ({ isOpen, onClose, onSave, editData }) => {
         throw new Error('No user data found');
       }
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-User-ID': userData.id_user.toString(),
-          'X-User-Role': userData.role_user,
-          'X-User-Email': userData.email_user
-        }
       });
 
       if (!response.ok) {
@@ -599,14 +593,8 @@ const Edit = ({ isOpen, onClose, onSave, editData }) => {
         throw new Error('No user data found');
       }
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/layanan`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-User-ID': userData.id_user.toString(),
-          'X-User-Role': userData.role_user,
-          'X-User-Email': userData.email_user
-        }
       });
 
       console.log('📡 Edit: API Response status:', response.status);
@@ -659,11 +647,8 @@ const Edit = ({ isOpen, onClose, onSave, editData }) => {
       }
 
       // Get auth headers using utility function
-      const headers = getAuthHeaders();
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${penawaranId}`, {
-        headers: headers
-      });
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${penawaranId}`);
 
       if (response.ok) {
         const result = await response.json();

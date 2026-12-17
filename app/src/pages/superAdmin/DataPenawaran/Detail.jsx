@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, ChevronDown, ChevronUp } from 'lucide-react';
-import { API_CONFIG, getUserData, getAuthHeaders } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG, getUserData } from '../../../utils/api';
 
 // Helper function untuk konversi diskon
 const convertDiscountToPercentage = (discount) => {
@@ -44,14 +44,8 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
       console.log("🔍 Loading full detail data for penawaran:", detailData.id_penawaran);
       console.log("🔍 Detail data received:", detailData);
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${detailData.id_penawaran}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${detailData.id_penawaran}`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-User-ID': getUserData().id_user.toString(),
-          'X-User-Role': getUserData().role_user,
-          'X-User-Email': getUserData().email_user
-        }
       });
 
       if (!response.ok) {
@@ -143,12 +137,10 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
         return;
       }
       
-      const headers = getAuthHeaders();
       
       // Try to get existing hasil penawaran first
-      let response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/hasil`, {
+      let response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/hasil`, {
         method: 'GET',
-        headers: headers
       });
       
       // If no existing hasil found, calculate it
@@ -172,9 +164,8 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
       }
       
       if (needsRecalculation) {
-        response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/calculate`, {
+        response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/calculate`, {
           method: 'POST',
-          headers: headers
         });
         
         if (response.ok) {
@@ -323,17 +314,9 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
     setErrorPengeluaran(null);
     
     try {
-      const authHeaders = getAuthHeaders();
-      if (!authHeaders) {
-        throw new Error('User not authenticated');
-      }
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${detailData.id}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${detailData.id}`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          ...authHeaders
-        }
       });
 
       if (!response.ok) {

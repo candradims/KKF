@@ -5,10 +5,7 @@ export class PengeluaranController {
   // Ambil semua pengeluaran
   static async getAllPengeluaran(req, res) {
     try {
-      console.log("Getting all pengeluaran for user:", req.headers);
-
-      const userId = req.headers["x-user-id"];
-      const userRole = req.headers["x-user-role"];
+      const { id_user: userId, role_user: userRole } = req.user;
 
       if (!userId) {
         return res.status(401).json({
@@ -58,10 +55,7 @@ export class PengeluaranController {
   static async createPengeluaran(req, res) {
     try {
       console.log("Creating new pengeluaran with data:", req.body);
-      console.log("Headers:", req.headers);
-
-      const userId = req.headers["x-user-id"];
-      const userRole = req.headers["x-user-role"];
+      const { id_user: userId, role_user: userRole } = req.user;
 
       if (!userId) {
         return res.status(401).json({
@@ -123,7 +117,6 @@ export class PengeluaranController {
       console.log("📋 getPengeluaranByPenawaranId called with:", {
         idPenawaran,
         user: req.user,
-        headers: req.headers,
       });
 
       // Cek apakah penawaran ada dan user memiliki izin
@@ -457,8 +450,7 @@ export class PengeluaranController {
   static async updatePengeluaran(req, res) {
     try {
       const { id } = req.params;
-      const userId = req.headers["x-user-id"];
-      const userRole = req.headers["x-user-role"];
+      const { id_user: userId, role_user: userRole } = req.user;
 
       console.log("Updating pengeluaran:", id, "Data:", req.body);
 
@@ -486,7 +478,7 @@ export class PengeluaranController {
       if (
         userRole === "sales" &&
         relatedPenawaran &&
-        relatedPenawaran.id_user !== parseInt(userId)
+        relatedPenawaran.id_user !== userId
       ) {
         return res.status(403).json({
           success: false,
@@ -538,8 +530,7 @@ export class PengeluaranController {
   static async deletePengeluaran(req, res) {
     try {
       const { id } = req.params;
-      const userId = req.headers["x-user-id"];
-      const userRole = req.headers["x-user-role"];
+      const { id_user: userId, role_user: userRole } = req.user;
 
       console.log("Deleting pengeluaran:", id);
 
@@ -567,7 +558,7 @@ export class PengeluaranController {
       if (
         userRole === "sales" &&
         relatedPenawaran &&
-        relatedPenawaran.id_user !== parseInt(userId)
+        relatedPenawaran.id_user !== userId
       ) {
         return res.status(403).json({
           success: false,

@@ -1,79 +1,36 @@
 import { UserModel } from "../models/UserModel.js";
+import { verifyAccessToken } from "../utils/jwt.js";
 
-// Middleware untuk autentikasi sederhana
+function rejectToken(res) {
+  return res.set("WWW-Authenticate", 'Bearer realm="KKF"').status(401).json({
+    success: false,
+    message: "Sesi tidak valid atau kedaluwarsa. Silakan masuk kembali.",
+  });
+}
+
 export const authenticate = async (req, res, next) => {
+  const token = /^Bearer ([^\s]+)$/i.exec(req.get("Authorization") ?? "")?.[1];
+  if (!token) return rejectToken(res);
+
+  let claims;
   try {
-    console.log("🔐 Authentication middleware - Headers:", req.headers);
+    claims = verifyAccessToken(token);
+  } catch {
+    return rejectToken(res);
+  }
 
-    // Express.js automatically converts headers to lowercase
-    // But let's be safe and check both cases
-    const userId = req.headers["x-user-id"] || req.headers["X-User-ID"];
-    const userRole = req.headers["x-user-role"] || req.headers["X-User-Role"];
-    const userEmail =
-      req.headers["x-user-email"] || req.headers["X-User-Email"];
+  if (!Number.isSafeInteger(claims.exp) || typeof claims.sub !== "string" || !/^\d+$/.test(claims.sub)) {
+    return rejectToken(res);
+  }
 
-    console.log("🔍 Auth header values:", { userId, userRole, userEmail });
+  try {
+    const user = await UserModel.getUserById(claims.sub);
+    if (!user || claims.version !== (user.updated_at ?? null)) return rejectToken(res);
 
-    if (!userId || !userRole || !userEmail) {
-      return res.status(401).json({
-        success: false,
-        message:
-          "Authentication headers diperlukan (X-User-ID, X-User-Role, X-User-Email)",
-      });
-    }
-
-    // Verify user exists in database
-    const user = await UserModel.getUserById(parseInt(userId));
-
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "User tidak ditemukan",
-      });
-    }
-
-    // Verify user role and email match
-    console.log("🔍 Comparing user data:");
-    console.log("  Database user object:", JSON.stringify(user, null, 2));
-    console.log(
-      "  Database role:",
-      user.role_user,
-      "(type:",
-      typeof user.role_user,
-      ")"
-    );
-    console.log("  Header role:", userRole, "(type:", typeof userRole, ")");
-    console.log(
-      "  Database email:",
-      user.email_user,
-      "(type:",
-      typeof user.email_user,
-      ")"
-    );
-    console.log("  Header email:", userEmail, "(type:", typeof userEmail, ")");
-    console.log("  Role match:", user.role_user === userRole);
-    console.log("  Email match:", user.email_user === userEmail);
-
-    if (user.role_user !== userRole || user.email_user !== userEmail) {
-      console.log("❌ Authentication mismatch detected!");
-      console.log("❌ Mismatch details:");
-      console.log("  - Role mismatch:", user.role_user !== userRole);
-      console.log("  - Email mismatch:", user.email_user !== userEmail);
-      return res.status(401).json({
-        success: false,
-        message: "Authentication data tidak valid",
-      });
-    }
-    console.log("✅ Authentication successful for user:", user.email_user);
     req.user = user;
     next();
   } catch (error) {
-    console.error("❌ Authentication error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Kesalahan autentikasi",
-      error: error.message,
-    });
+    next(error);
   }
 };
 

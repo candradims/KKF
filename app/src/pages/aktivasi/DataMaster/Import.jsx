@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import { API_CONFIG } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG } from '../../../utils/api';
 import { Upload, Check, X, FileSpreadsheet, Download } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import * as XLSX from 'xlsx'; 
@@ -440,18 +440,6 @@ const Import = ({ isOpen, onClose, onImport }) => {
       try {
         console.log("🚀 Starting import process...", file);
         
-        // Dapatkan authentication headers DULU sebelum parsing
-        const authHeaders = getAuthHeaders();
-        
-        // Validasi auth headers
-        if (!authHeaders['X-User-ID'] || !authHeaders['X-User-Role'] || !authHeaders['X-User-Email']) {
-          setError('Sesi login tidak ditemukan. Silakan login kembali.');
-          setIsLoading(false);
-          return;
-        }
-        
-        console.log("🔐 Auth headers validated:", authHeaders);
-        
         // Parse file
         const services = await parseFileToServices(file);
         
@@ -477,17 +465,8 @@ const Import = ({ isOpen, onClose, onImport }) => {
 
         console.log("✅ Valid services ready for import:", validServices);
         console.log("✅ Valid services count:", validServices.length);
-        console.log("📤 Sending request with headers:", {
-          ...authHeaders,
-          'Content-Type': 'application/json'
-        });
-
-        const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi/import`, {
+        const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/master-aktivasi/import`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...authHeaders
-          },
           body: JSON.stringify({ items: validServices }),
         });
 
@@ -523,56 +502,6 @@ const Import = ({ isOpen, onClose, onImport }) => {
       }
     } else {
       setError('Harap pilih file terlebih dahulu.');
-    }
-  };
-
-  // Fungsi untuk mendapatkan authentication headers
-  const getAuthHeaders = () => {
-    try {
-      console.log('🔍 Getting auth headers from localStorage...');
-      
-      // Coba berbagai key yang mungkin digunakan untuk menyimpan user data
-      const possibleKeys = ['userData', 'user', 'currentUser', 'authUser'];
-      let user = null;
-      
-      for (const key of possibleKeys) {
-        const data = localStorage.getItem(key);
-        if (data) {
-          console.log(`✅ Found user data in key: ${key}`);
-          try {
-            user = JSON.parse(data);
-            if (user && user.id_user && user.role_user && user.email_user) {
-              console.log('✅ Valid user data found:', {
-                id_user: user.id_user,
-                role_user: user.role_user,
-                email_user: user.email_user
-              });
-              break;
-            }
-          } catch (e) {
-            console.warn(`Failed to parse data from ${key}:`, e);
-          }
-        }
-      }
-      
-      if (!user || !user.id_user || !user.role_user || !user.email_user) {
-        console.error('❌ No valid user data found in localStorage');
-        console.log('📋 Available localStorage keys:', Object.keys(localStorage));
-        return {};
-      }
-      
-      const headers = {
-        'X-User-ID': String(user.id_user),
-        'X-User-Role': String(user.role_user),
-        'X-User-Email': String(user.email_user)
-      };
-      
-      console.log('✅ Auth headers prepared:', headers);
-      return headers;
-      
-    } catch (error) {
-      console.error('❌ Error getting auth headers:', error);
-      return {};
     }
   };
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, AlertTriangle, Check, User, FileText, BarChart3, Settings, Package, DollarSign, Calculator, ClipboardList, MapPin } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { API_CONFIG, getUserData, getAuthHeaders } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG, getUserData } from '../../../utils/api';
 
 const Hapus = ({ isOpen, onClose, onConfirm, deleteData }) => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -85,10 +85,8 @@ const Hapus = ({ isOpen, onClose, onConfirm, deleteData }) => {
 
       console.log('📋 Loading pengeluaran data for penawaran ID:', deleteData.id_penawaran);
 
-      const headers = getAuthHeaders();
-      const response = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${deleteData.id_penawaran}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${deleteData.id_penawaran}`, {
         method: 'GET',
-        headers: headers,
       });
 
       if (response.ok) {
@@ -148,14 +146,8 @@ const Hapus = ({ isOpen, onClose, onConfirm, deleteData }) => {
         throw new Error('No user data found');
       }
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-User-ID': userData.id_user.toString(),
-          'X-User-Role': userData.role_user,
-          'X-User-Email': userData.email_user
-        }
       });
 
       if (!response.ok) {
@@ -201,11 +193,9 @@ const Hapus = ({ isOpen, onClose, onConfirm, deleteData }) => {
         console.log('🗑️ Checking for pengeluaran data for penawaran ID:', deleteData.id_penawaran);
         
         try {
-          const headers = getAuthHeaders();
           
-          const pengeluaranResponse = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${deleteData.id_penawaran}`, {
+          const pengeluaranResponse = await authenticatedFetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${deleteData.id_penawaran}`, {
             method: 'GET',
-            headers: headers,
           });
 
           if (pengeluaranResponse.ok) {
@@ -216,9 +206,8 @@ const Hapus = ({ isOpen, onClose, onConfirm, deleteData }) => {
               for (const pengeluaran of pengeluaranData.data) {
                 console.log('🗑️ Deleting pengeluaran ID:', pengeluaran.id_pengeluaran);
                 
-                const deletePengeluaranResponse = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/${pengeluaran.id_pengeluaran}`, {
+                const deletePengeluaranResponse = await authenticatedFetch(`${API_CONFIG.BASE_URL}/pengeluaran/${pengeluaran.id_pengeluaran}`, {
                   method: 'DELETE',
-                  headers: headers,
                 });
 
                 if (!deletePengeluaranResponse.ok) {

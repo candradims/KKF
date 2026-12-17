@@ -3,7 +3,7 @@ import { PenawaranController } from "../controllers/PenawaranController.js";
 import {
   authenticate,
   adminOnly,
-  salesOnly,
+  aktivasiOnly,
   adminOrSales,
   superAdminOnly,
 } from "../middleware/auth.js";
@@ -46,7 +46,7 @@ router.put("/:id/discount", adminOnly, PenawaranController.updateDiscount);
 // Rute untuk aktivasi - update tarif_akses (Total RAB)
 router.put(
   "/layanan/:id_penawaran_layanan/tarif-akses",
-  authenticate,
+  aktivasiOnly,
   PenawaranController.updateTarifAksesByAktivasi
 );
 

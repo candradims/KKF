@@ -8,6 +8,7 @@ import BuildIcon from '@mui/icons-material/Build';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { HistoryIcon } from "lucide-react";
+import { clearAuthSession, getUserData } from '../utils/auth';
 
 const Sidebar = () => {
   const navigate = useNavigate();
@@ -15,20 +16,7 @@ const Sidebar = () => {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [hoveredItem, setHoveredItem] = useState(null);
   
-  const path = location.pathname.toLowerCase();  
-  let userRole = "superAdmin"; 
-  
-  if (path.startsWith("/sales")) {
-    userRole = "sales";
-  } else if (path.startsWith("/admin")) {
-    userRole = "admin";
-  } else if (path.startsWith("/superadmin")) {
-    userRole = "superAdmin";
-  } else if (path.startsWith("/superadmin")) {
-    userRole = "superAdmin";
-  } else if (path.startsWith("/aktivasi")) {
-    userRole = "aktivasi";
-  }
+  const userRole = getUserData()?.role_user;
   
   const isActive = (path) => location.pathname === path;
 
@@ -37,9 +25,8 @@ const Sidebar = () => {
   };
 
   const confirmLogout = () => {
-    localStorage.removeItem("isLoggedIn");
-    localStorage.removeItem("user");
-    navigate("/login");
+    clearAuthSession();
+    navigate("/login", { replace: true });
   };
 
   const cancelLogout = () => {

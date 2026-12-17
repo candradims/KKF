@@ -4,7 +4,7 @@ import Detail from './Detail';
 import Tambah from './Tambah';
 import Edit from './Edit';
 import Hapus from './Hapus';
-import { API_CONFIG, penawaranAPI, getUserData } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG, penawaranAPI, getUserData } from '../../../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Helper function untuk konversi diskon
@@ -506,14 +506,8 @@ const Index = () => {
         finalCatatan = `Status diubah oleh Admin menjadi ${newStatus}`;
       }
       
-      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${selectedStatusItem.id}/status`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${selectedStatusItem.id}/status`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-User-ID': getUserData().id_user.toString(),
-          'X-User-Role': getUserData().role_user,
-          'X-User-Email': getUserData().email_user
-        },
         body: JSON.stringify({
           status: newStatus,
           catatan: finalCatatan
@@ -605,15 +599,8 @@ const Index = () => {
     try {
       console.log("📝 Updating discount for penawaran:", selectedDiscountItem.id, "to:", newDiscount);
       
-      const userData = getUserData();
-      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${selectedDiscountItem.id}/discount`, {
+      const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/penawaran/${selectedDiscountItem.id}/discount`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-User-ID': userData.id_user.toString(),
-          'X-User-Role': userData.role_user,
-          'X-User-Email': userData.email_user
-        },
         body: JSON.stringify({
           discount: newDiscount,
           catatan: `Discount diubah oleh Admin menjadi ${newDiscount}`
