@@ -93,9 +93,6 @@ export const apiRequest = async (url, options = {}) => {
     console.log("🌐 Request options:", {
       method: mergedOptions.method || "GET",
       headers: mergedOptions.headers,
-      bodyPreview: mergedOptions.body
-        ? `${mergedOptions.body.substring(0, 100)}...`
-        : null,
     });
 
     const response = await fetch(`${API_CONFIG.BASE_URL}${url}`, mergedOptions);

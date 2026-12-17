@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { X, User, Mail, Lock, Shield, Target, TrendingUp } from 'lucide-react';
+import { X, User, Mail, Shield, Target, TrendingUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const DetailData = ({ isOpen, onClose, initialData }) => {
   const [formData, setFormData] = useState({
     nama: '',
     email: '',
-    kata_sandi: '',
     role: '',
     targetNr: ''
   });
@@ -41,7 +40,6 @@ const DetailData = ({ isOpen, onClose, initialData }) => {
       setFormData({
         nama: initialData.nama || '',
         email: initialData.email || '',
-        kata_sandi: initialData.kata_sandi || initialData.password || '',
         role: convertRoleToDisplay(initialData.role) || '',
         targetNr: initialData.target_nr || initialData.targetNr || ''
       });
@@ -242,29 +240,6 @@ const DetailData = ({ isOpen, onClose, initialData }) => {
                   }}>
                     <Mail size={18} style={{ marginRight: '12px' }} />
                     {formData.email}
-                  </div>
-                </div>
-
-                {/* Input Kata Sandi */}
-                <div style={{ marginBottom: '24px' }}>
-                  <label style={{
-                    fontSize: '14px',
-                    fontWeight: '600',
-                    color: colors.primary,
-                    marginBottom: '8px',
-                    display: 'block'
-                  }}>Kata Sandi</label>
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    padding: '12px 16px',
-                    borderRadius: '12px',
-                    border: '1px solid rgba(3, 91, 113, 0.3)',
-                    backgroundColor: '#f0f4f5',
-                    color: colors.primary
-                  }}>
-                    <Lock size={18} style={{ marginRight: '12px' }} />
-                    {formData.kata_sandi}
                   </div>
                 </div>
 

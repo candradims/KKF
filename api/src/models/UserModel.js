@@ -1,13 +1,14 @@
-import { db, supabase } from "../config/database.js";
+import { supabase } from "../config/database.js";
+import { hashPassword, isPasswordHash } from "../utils/password.js";
+
+const userColumns = "id_user, nama_user, tanggal, email_user, role_user, target_nr, created_at, updated_at";
 
 export class UserModel {
   // Ambil semua pengguna
   static async getAllUsers() {
     const { data, error } = await supabase
       .from("data_user")
-      .select(
-        "id_user, nama_user, tanggal, email_user, kata_sandi, role_user, target_nr, created_at, updated_at"
-      );
+      .select(userColumns);
 
     if (error) throw new Error(error.message);
     return data;
@@ -20,9 +21,7 @@ export class UserModel {
 
       const { data, error } = await supabase
         .from("data_user")
-        .select(
-          "id_user, nama_user, tanggal, email_user, kata_sandi, role_user, target_nr, created_at, updated_at"
-        )
+        .select(userColumns)
         .eq("id_user", id)
         .maybeSingle();
 
@@ -40,15 +39,13 @@ export class UserModel {
   }
 
   // Ambil pengguna berdasarkan email
-  static async getUserByEmail(email) {
+  static async getUserByEmail(email, { includePassword = false } = {}) {
     try {
       console.log("🔍 Searching user by email:", email);
 
       const { data, error } = await supabase
         .from("data_user")
-        .select(
-          "id_user, nama_user, tanggal, email_user, kata_sandi, role_user, target_nr, created_at, updated_at"
-        )
+        .select(includePassword ? `${userColumns}, kata_sandi` : userColumns)
         .eq("email_user", email)
         .maybeSingle();
 
@@ -57,7 +54,6 @@ export class UserModel {
         throw error;
       }
 
-      console.log("📋 User search result:", data);
       return data;
     } catch (error) {
       console.error("❌ Error in getUserByEmail:", error);
@@ -67,30 +63,41 @@ export class UserModel {
     }
   }
 
+  static async upgradeLegacyPassword(user) {
+    if (typeof user.kata_sandi !== "string" || isPasswordHash(user.kata_sandi)) return false;
+
+    // Match the last update timestamp so a concurrent edit or reset wins over migration.
+    const query = supabase.from("data_user").update({
+      kata_sandi: await hashPassword(user.kata_sandi),
+      updated_at: new Date().toISOString(),
+    }).eq("id_user", user.id_user);
+    const { data, error } = await (user.updated_at == null
+      ? query.is("updated_at", null)
+      : query.eq("updated_at", user.updated_at))
+      .select("id_user");
+
+    if (error) throw new Error(`Gagal memigrasikan kata sandi (${error.code})`);
+    return data.length === 1;
+  }
+
   // Buat pengguna baru
   static async createUser(userData) {
     try {
-      console.log("Creating user with data:", userData);
-
       const userDataToInsert = {
         nama_user: userData.nama_user,
         tanggal: new Date().toISOString().split("T")[0],
         email_user: userData.email_user,
-        kata_sandi: userData.kata_sandi,
+        kata_sandi: await hashPassword(userData.kata_sandi),
         role_user: userData.role_user,
         target_nr: userData.target_nr || null,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
 
-      console.log("Data to insert:", userDataToInsert);
-
       const { data, error } = await supabase
         .from("data_user")
         .insert([userDataToInsert])
-        .select(
-          "id_user, nama_user, tanggal, email_user, role_user, target_nr, created_at, updated_at"
-        );
+        .select(userColumns);
 
       if (error) {
         console.error("❌ Supabase insert error:", error);
@@ -112,7 +119,6 @@ export class UserModel {
   static async updateUser(id, userData) {
     try {
       console.log("📝 UserModel - Updating user with id:", id);
-      console.log("📝 UserModel - Update data:", userData);
 
       // Validasi ID
       if (!id) {
@@ -129,12 +135,15 @@ export class UserModel {
         ...userData,
         updated_at: new Date().toISOString(),
       };
+      if (Object.hasOwn(updateData, "kata_sandi")) {
+        updateData.kata_sandi = await hashPassword(updateData.kata_sandi);
+      }
 
       const { data, error } = await supabase
         .from("data_user")
         .update(updateData)
         .eq("id_user", id)
-        .select();
+        .select(userColumns);
 
       if (error) {
         console.error("❌ Supabase error in updateUser:", error);
@@ -166,7 +175,7 @@ export class UserModel {
         .from("data_user")
         .delete()
         .eq("id_user", id)
-        .select();
+        .select(userColumns);
 
       if (error) {
         console.error("❌ Supabase error in deleteUser:", error);
@@ -186,9 +195,7 @@ export class UserModel {
     try {
       const { data, error } = await supabase
         .from("data_user")
-        .select(
-          "id_user, nama_user, tanggal, email_user, role_user, target_nr, created_at, updated_at"
-        )
+        .select(userColumns)
         .eq("role_user", role);
       if (error) throw error;
       return data;
@@ -206,9 +213,7 @@ export class UserModel {
       const search = name.trim();
       const { data, error } = await supabase
         .from("data_user")
-        .select(
-          "id_user, nama_user, tanggal, email_user, kata_sandi, role_user, target_nr, created_at, updated_at"
-        )
+        .select(userColumns)
         .ilike("nama_user", search)
         .maybeSingle();
 

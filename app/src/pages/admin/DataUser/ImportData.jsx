@@ -202,7 +202,6 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
           
           // Convert to JSON
           const jsonData = XLSX.utils.sheet_to_json(worksheet);
-          console.log('📋 Raw Excel data:', jsonData);
           
           if (jsonData.length === 0) {
             resolve([]);
@@ -210,8 +209,7 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
           }
           
           // Process data
-          const mappedData = jsonData.map((row, index) => {
-            console.log(`🔍 Raw row ${index}:`, row);
+          const mappedData = jsonData.map((row) => {
             const rowLower = {};
             Object.keys(row).forEach(key => {
               rowLower[key.toLowerCase()] = row[key];
@@ -255,11 +253,9 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
               mappedRow.target_nr = isNaN(numValue) ? null : numValue;
             }
             
-            console.log(`✅ Mapped row ${index}:`, mappedRow);
             return mappedRow;
           });
           
-          console.log('🎯 Final mapped data:', mappedData);
           resolve(mappedData);
           
         } catch (error) {
@@ -334,14 +330,12 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
               }
             });
             
-            console.log(`📝 CSV Row ${i} parsed:`, row);
             
             if (row.nama_user && row.email_user && row.role_user) {
               results.push(row);
             }
           }
           
-          console.log('✅ Final CSV results:', results);
           resolve(results);
           
         } catch (error) {
@@ -382,7 +376,6 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
         ['superAdmin', 'admin', 'sales', 'aktivasi'].includes(user.role_user)
       );
       
-      console.log('✅ Valid users for import:', validUsers);
       return validUsers;
       
     } catch (error) {
@@ -402,7 +395,7 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
       const validatedUser = {
         nama_user: user.nama_user.trim(),
         email_user: user.email_user.trim().toLowerCase(),
-        kata_sandi: user.kata_sandi || 'default123',
+        kata_sandi: String(user.kata_sandi || 'default123'),
         role_user: normalizedRole,
         target_nr: user.target_nr && !isNaN(user.target_nr) ? parseInt(user.target_nr) : null
       };
@@ -427,7 +420,6 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
         // Parse file
         const users = await parseFileToUsers(file);
         
-        console.log("📊 Users parsed:", users);
         
         if (!users || users.length === 0) {
           setError('Tidak ada data yang valid ditemukan dalam file. Pastikan file memiliki data dengan format yang benar.');
@@ -450,7 +442,6 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
           return;
         }
 
-        console.log("✅ Valid users ready for import:", validUsers);
 
         const response = await fetch(`${API_CONFIG.BASE_URL}/admin/users/import`, {
           method: 'POST',

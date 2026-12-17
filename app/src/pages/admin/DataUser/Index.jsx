@@ -75,7 +75,6 @@ const Index = () => {
         date: formatDateToDDMMYYYY(user.tanggal) || user.date,
         nama: user.nama_user || user.nama,
         email: user.email_user || user.email,
-        kata_sandi: user.kata_sandi || user.password,
         role: formatRoleForDisplay(user.role_user || user.role), // Format for display
         originalRole: user.role_user || user.role, // Keep original for API calls
         target_nr: user.target_nr || null, // Include target_nr
@@ -196,7 +195,6 @@ const Index = () => {
 
   const handleSaveData = async (newUserData) => {
     try {
-      console.log("📝 Frontend - Creating new user with data:", newUserData);
       
       const requestBody = {
         nama_user: newUserData.nama_user,
@@ -211,7 +209,6 @@ const Index = () => {
         console.log("📝 Frontend - Including target_nr:", requestBody.target_nr);
       }
 
-      console.log("📝 Frontend - Final request body:", requestBody);
 
       const response = await fetch(`${API_CONFIG.BASE_URL}/admin/users`, {
         method: 'POST',
@@ -302,7 +299,6 @@ const Index = () => {
         }
       }
 
-      console.log("📝 Frontend - Final payload:", updatePayload);
 
       const response = await fetch(`${API_CONFIG.BASE_URL}/admin/users/${editingUser.id}`, {
         method: 'PUT',

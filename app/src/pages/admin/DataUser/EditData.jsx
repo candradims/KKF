@@ -11,7 +11,6 @@ const EditData = ({ isOpen, onClose, onUpdate, initialData }) => {
     targetNr: ''
   });
 
-  const [originalPassword, setOriginalPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [focusedField, setFocusedField] = useState('');
@@ -40,9 +39,8 @@ const EditData = ({ isOpen, onClose, onUpdate, initialData }) => {
     return value.replace(/\./g, '');
   };
 
-  // Load initial data
   useEffect(() => {
-    if (initialData) {
+    if (isOpen && initialData) {
       const convertRoleToDisplay = (dbRole) => {
         switch(dbRole) {
           case 'superAdmin': return 'superAdmin';
@@ -55,19 +53,16 @@ const EditData = ({ isOpen, onClose, onUpdate, initialData }) => {
         }
       };
 
-      // Store original password for comparison
-      const originalPass = initialData.kata_sandi || initialData.password || '';
-      setOriginalPassword(originalPass);
-
+      setShowPassword(true);
       setFormData({
         nama: initialData.nama || '',
         email: initialData.email || '',
-        password: originalPass,
+        password: '',
         role: convertRoleToDisplay(initialData.role) || '',
         targetNr: initialData.target_nr || initialData.targetNr || ''
       });
     }
-  }, [initialData]);
+  }, [initialData, isOpen]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -106,8 +101,7 @@ const EditData = ({ isOpen, onClose, onUpdate, initialData }) => {
       return;
     }
     
-    // Validate password only if it has been changed and is not empty
-    if (formData.password !== originalPassword && formData.password.length < 8) {
+    if (formData.password && formData.password.length < 8) {
       alert('Password minimal 8 karakter');
       return;
     }
@@ -126,8 +120,7 @@ const EditData = ({ isOpen, onClose, onUpdate, initialData }) => {
         role: formData.role,
       };
       
-      // Only include password if it has been changed
-      if (formData.password !== originalPassword) {
+      if (formData.password) {
         dataToUpdate.password = formData.password;
       }
       
@@ -167,7 +160,7 @@ const EditData = ({ isOpen, onClose, onUpdate, initialData }) => {
       formData.nama !== initialData.nama ||
       formData.email !== initialData.email ||
       formData.role !== initialRoleConverted ||
-      formData.password !== originalPassword ||
+      formData.password !== '' ||
       formData.targetNr !== initialTargetNr.toString()
     );
   };
@@ -489,7 +482,8 @@ const EditData = ({ isOpen, onClose, onUpdate, initialData }) => {
                     <input
                       type={showPassword ? 'password' : 'text'}
                       name="password"
-                      placeholder="Ubah kata sandi..."
+                      placeholder="Kosongkan jika kata sandi tidak diubah"
+                      autoComplete="new-password"
                       value={formData.password}
                       onChange={handleChange}
                       onFocus={() => setFocusedField('password')}

@@ -37,3 +37,14 @@ Nginx menyajikan frontend dan meneruskan permintaan `/api/` ke container Express
 docker compose logs -f
 docker compose down
 ```
+
+### Migrasi Kata Sandi Lama
+
+Jalankan versi backend yang mendukung hash sebelum memigrasikan akun di Supabase. Perintah pertama memeriksa jumlah akun dan perintah kedua mengganti kata sandi plaintext dengan hash. Pengguna tetap masuk dengan kata sandi yang sama.
+
+```bash
+docker compose exec -T api npm run passwords:migrate
+docker compose exec -T api npm run passwords:migrate -- --apply
+```
+
+Jalankan pemeriksaan lagi setelah migrasi untuk memastikan jumlah kata sandi plaintext sudah nol.

@@ -23,13 +23,11 @@ export class AdminController {
   // Buat pengguna baru (Khusus Admin)
   static async createUser(req, res) {
     try {
-      console.log("📨 Received create user request:", req.body);
-
       const { nama_user, email_user, kata_sandi, role_user, target_nr } =
         req.body;
 
       // Validasi input
-      if (!nama_user || !email_user || !kata_sandi || !role_user) {
+      if (!nama_user || !email_user || typeof kata_sandi !== "string" || !kata_sandi || !role_user) {
         return res.status(400).json({
           success: false,
           message: "Nama, email, kata sandi, dan role wajib diisi",
@@ -99,7 +97,13 @@ export class AdminController {
         req.body;
 
       console.log("📝 AdminController - Updating user ID:", id);
-      console.log("📝 AdminController - Request body:", req.body);
+
+      if (kata_sandi != null && typeof kata_sandi !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Kata sandi harus berupa teks",
+        });
+      }
 
       // Validasi input yang diperlukan
       if (
@@ -157,8 +161,6 @@ export class AdminController {
         updateData.target_nr =
           target_nr !== null && target_nr !== "" ? parseInt(target_nr) : null;
       }
-
-      console.log("📝 AdminController - Final update data:", updateData);
 
       const updatedUser = await UserModel.updateUser(id, updateData);
 
@@ -321,14 +323,14 @@ export class AdminController {
 
       // Process each user
       for (const userData of users) {
+        const { nama_user, email_user, kata_sandi, role_user, target_nr } =
+          userData ?? {};
+        const user = { nama_user, email_user, role_user, target_nr };
         try {
-          const { nama_user, email_user, kata_sandi, role_user, target_nr } =
-            userData;
-
           // Validasi field wajib
-          if (!nama_user || !email_user || !kata_sandi || !role_user) {
+          if (!nama_user || !email_user || typeof kata_sandi !== "string" || !kata_sandi || !role_user) {
             results.failed.push({
-              user: userData,
+              user,
               error: "Nama, email, kata sandi, dan role wajib diisi",
             });
             continue;
@@ -338,7 +340,7 @@ export class AdminController {
           const validRoles = ["superAdmin", "admin", "sales", "aktivasi"];
           if (!validRoles.includes(role_user)) {
             results.failed.push({
-              user: userData,
+              user,
               error: "Role harus superAdmin, admin, sales, atau aktivasi",
             });
             continue;
@@ -348,7 +350,7 @@ export class AdminController {
           const existingUser = await UserModel.getUserByEmail(email_user);
           if (existingUser) {
             results.failed.push({
-              user: userData,
+              user,
               error: "Pengguna dengan email ini sudah ada",
             });
             continue;
@@ -377,7 +379,7 @@ export class AdminController {
         } catch (error) {
           console.error(`❌ Error importing user:`, error);
           results.failed.push({
-            user: userData,
+            user,
             error: error.message,
           });
         }

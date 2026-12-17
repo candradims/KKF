@@ -1,4 +1,5 @@
 import { UserModel } from "../models/UserModel.js";
+import { isPasswordHash, verifyPassword } from "../utils/password.js";
 
 export class AuthController {
   // Login
@@ -6,14 +7,14 @@ export class AuthController {
     try {
       const { email_user, kata_sandi } = req.body ?? {};
 
-      if (!email_user || !kata_sandi) {
+      if (!email_user || typeof kata_sandi !== "string" || !kata_sandi) {
         return res.status(400).json({
           success: false,
           message: "Email dan kata sandi wajib diisi",
         });
       }
 
-      const user = await UserModel.getUserByEmail(email_user);
+      const user = await UserModel.getUserByEmail(email_user, { includePassword: true });
 
       // Periksa apakah user ditemukan
       if (!user) {
@@ -24,10 +25,17 @@ export class AuthController {
       }
 
       // Periksa password
-      if (user.kata_sandi !== kata_sandi) {
+      if (!(await verifyPassword(kata_sandi, user.kata_sandi))) {
         return res.status(401).json({
           success: false,
           message: "Password salah",
+        });
+      }
+
+      if (!isPasswordHash(user.kata_sandi) && !(await UserModel.upgradeLegacyPassword(user))) {
+        return res.status(409).json({
+          success: false,
+          message: "Data pengguna berubah. Silakan masuk kembali.",
         });
       }
 
@@ -76,9 +84,9 @@ export class AuthController {
 
   static async resetPassword(req, res) {
     try {
-      const { email_user, new_password } = req.body;
+      const { email_user, new_password } = req.body ?? {};
 
-      if (!email_user || !new_password) {
+      if (!email_user || typeof new_password !== "string" || !new_password) {
         return res.status(400).json({
           success: false,
           message: "Email dan password baru wajib diisi",
@@ -95,7 +103,6 @@ export class AuthController {
 
       const updatedUser = await UserModel.updateUser(user.id_user, {
         kata_sandi: new_password,
-        updated_at: new Date().toISOString(),
       });
 
       res.status(200).json({
