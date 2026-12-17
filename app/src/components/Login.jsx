@@ -273,6 +273,11 @@ const Login = () => {
       return;
     }
 
+    if (Array.from(formData.password).length < 8) {
+      setMessage({ type: 'error', text: 'Kata sandi minimal 8 karakter' });
+      return;
+    }
+
     setIsLoading(true);
     setMessage({ type: '', text: '' });
 
@@ -1092,7 +1097,8 @@ const Login = () => {
                   type={showPassword ? "text" : "password"}
                   id="password"
                   name="password"
-                  placeholder="Masukkan Kata Sandi"
+                  placeholder="Minimal 8 karakter"
+                  minLength={8}
                   value={formData.password}
                   onChange={handleInputChange}
                   onFocus={() => setFocusedField('password')}

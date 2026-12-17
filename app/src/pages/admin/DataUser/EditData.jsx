@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Check, User, Mail, Lock, Shield, Target, TrendingUp, Eye, EyeOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const EditData = ({ isOpen, onClose, onUpdate, initialData }) => {
+const EditData = ({ isOpen, onClose, onUpdate, initialData, canManageSuperAdmin }) => {
   const [formData, setFormData] = useState({
     nama: '',
     email: '',
@@ -101,8 +101,8 @@ const EditData = ({ isOpen, onClose, onUpdate, initialData }) => {
       return;
     }
     
-    if (formData.password && formData.password.length < 8) {
-      alert('Password minimal 8 karakter');
+    if (formData.password && Array.from(formData.password).length < 15) {
+      alert('Kata sandi minimal 15 karakter');
       return;
     }
 
@@ -544,7 +544,7 @@ const EditData = ({ isOpen, onClose, onUpdate, initialData }) => {
                       }}
                     >
                       <option value="" disabled hidden>Pilih role user</option>
-                      <option value="superAdmin">👑 Super Admin</option>
+                      {canManageSuperAdmin && <option value="superAdmin">👑 Super Admin</option>}
                       <option value="admin">👨‍💼 Admin</option>
                       <option value="sales">💼 Sales</option>
                       <option value="aktivasi">⚡ Aktivasi</option>

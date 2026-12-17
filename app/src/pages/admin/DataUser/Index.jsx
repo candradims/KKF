@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { authenticatedFetch, API_CONFIG } from '../../../utils/api';
+import { authenticatedFetch, API_CONFIG, getUserData } from '../../../utils/api';
 import { Eye, Edit2, Trash2, Plus, FileSpreadsheet, RotateCcw, Search, Users, Calendar, Filter } from 'lucide-react';
 import TambahData from './TambahData';
 import EditData from './EditData';
@@ -8,6 +8,7 @@ import HapusData from './HapusData';
 import ImportData from './ImportData';
 
 const Index = () => {
+  const canManageSuperAdmin = getUserData()?.role_user === 'superAdmin';
   const [filterRole, setFilterRole] = useState('');
   const [filterDate, setFilterDate] = useState('');
   const [showTambahModal, setShowTambahModal] = useState(false);
@@ -1291,6 +1292,7 @@ const Index = () => {
                           {/* Tombol Edit */}
                           <button
                             onClick={() => handleOpenEditModal(user)}
+                            disabled={!canManageSuperAdmin && user.originalRole === 'superAdmin'}
                             style={{
                               background: `linear-gradient(135deg, ${colors.tertiary}15 0%, ${colors.tertiary}25 100%)`,
                               color: colors.tertiary,
@@ -1323,6 +1325,7 @@ const Index = () => {
                           {/* Tombol Hapus */}
                           <button
                             onClick={() => handleOpenDeleteModal(user)}
+                            disabled={!canManageSuperAdmin && user.originalRole === 'superAdmin'}
                             style={{
                               background: 'linear-gradient(135deg, #ef444415 0%, #ef444425 100%)',
                               color: '#ef4444',
@@ -1678,11 +1681,13 @@ const Index = () => {
 
       <TambahData
         isOpen={showTambahModal}
+        canManageSuperAdmin={canManageSuperAdmin}
         onClose={handleCloseModal}
         onSave={handleSaveData}
       />
         <EditData
         isOpen={showEditModal}
+        canManageSuperAdmin={canManageSuperAdmin}
         onClose={handleCloseEditModal}
         onUpdate={handleUpdateData}
         initialData={editingUser}

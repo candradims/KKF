@@ -4,18 +4,28 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+const secretKey = process.env.SUPABASE_SECRET_KEY;
+const requireSecret = process.env.SUPABASE_REQUIRE_SECRET === "true" ||
+  (process.env.NODE_ENV === "production" && process.env.SUPABASE_REQUIRE_SECRET !== "false");
+const supabaseKey = secretKey || process.env.SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    "Missing Supabase environment variables. Please check your .env file."
-  );
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error("SUPABASE_URL dan kunci Supabase harus dikonfigurasi");
+}
+if ((requireSecret || secretKey) && !secretKey?.startsWith("sb_secret_")) {
+  throw new Error("Konfigurasi ini memerlukan SUPABASE_SECRET_KEY khusus backend");
+}
+const parsedUrl = new URL(supabaseUrl);
+const localHttp = parsedUrl.protocol === "http:" &&
+  ["localhost", "127.0.0.1", "[::1]"].includes(parsedUrl.hostname);
+if (parsedUrl.protocol !== "https:" && (requireSecret || secretKey || !localHttp)) {
+  throw new Error("SUPABASE_URL harus menggunakan HTTPS");
 }
 
-const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
-    autoRefreshToken: true,
-    persistSession: true,
+    autoRefreshToken: false,
+    persistSession: false,
     detectSessionInUrl: false,
   },
 });

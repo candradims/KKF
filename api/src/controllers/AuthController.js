@@ -1,6 +1,9 @@
 import { UserModel } from "../models/UserModel.js";
-import { isPasswordHash, verifyPassword } from "../utils/password.js";
+import { randomBytes } from "node:crypto";
+import { hashPassword, isPasswordHash, verifyPassword } from "../utils/password.js";
 import { issueAccessToken } from "../utils/jwt.js";
+
+const dummyPasswordHash = hashPassword(randomBytes(32));
 
 export class AuthController {
   // Login
@@ -15,25 +18,26 @@ export class AuthController {
         });
       }
 
-      const user = await UserModel.getUserByEmail(email_user, { includePassword: true });
-
-      // Periksa apakah user ditemukan
-      if (!user) {
-        return res.status(401).json({
+      if (Array.from(kata_sandi).length < 8) {
+        return res.status(400).json({
           success: false,
-          message: "Email tidak ditemukan",
+          message: "Kata sandi minimal 8 karakter",
         });
       }
 
-      // Periksa password
-      if (!(await verifyPassword(kata_sandi, user.kata_sandi))) {
+      const user = await UserModel.getUserByEmail(email_user.trim(), { includePassword: true });
+      const hasHash = isPasswordHash(user?.kata_sandi);
+      // Jalankan scrypt juga untuk email yang tidak terdaftar dan data legacy.
+      const verifiedHash = await verifyPassword(kata_sandi, hasHash ? user.kata_sandi : await dummyPasswordHash);
+      const passwordMatches = hasHash ? verifiedHash : await verifyPassword(kata_sandi, user?.kata_sandi);
+      if (!user || !passwordMatches) {
         return res.status(401).json({
           success: false,
-          message: "Password salah",
+          message: "Email atau kata sandi salah",
         });
       }
 
-      if (!isPasswordHash(user.kata_sandi)) {
+      if (!hasHash) {
         const upgradedUser = await UserModel.upgradeLegacyPassword(user);
         if (!upgradedUser) {
           return res.status(409).json({

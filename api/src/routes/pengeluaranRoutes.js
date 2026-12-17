@@ -1,6 +1,6 @@
 import express from "express";
 import { PengeluaranController } from "../controllers/PengeluaranController.js";
-import { authenticate, adminOrSales } from "../middleware/auth.js";
+import { authenticate, adminOrSales, penawaranEditors } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -20,7 +20,7 @@ router.get("/test", (req, res) => {
 
 // Rute pengeluaran utama
 router.get("/", PengeluaranController.getAllPengeluaran);
-router.post("/", PengeluaranController.createPengeluaran);
+router.post("/", penawaranEditors, PengeluaranController.createPengeluaran);
 
 // Rute pengeluaran berdasarkan penawaran
 router.get(
@@ -33,13 +33,15 @@ router.get(
 );
 router.post(
   "/penawaran/:idPenawaran",
-  PengeluaranController.addPengeluaranToPenawaran
+  penawaranEditors,
+  PengeluaranController.createPengeluaran
 );
 router.post(
   "/penawaran/:idPenawaran/multiple",
+  penawaranEditors,
   PengeluaranController.addMultiplePengeluaranToPenawaran
 );
-router.put("/:id", PengeluaranController.updatePengeluaran);
-router.delete("/:id", PengeluaranController.deletePengeluaran);
+router.put("/:id", penawaranEditors, PengeluaranController.updatePengeluaran);
+router.delete("/:id", penawaranEditors, PengeluaranController.deletePengeluaran);
 
 export default router;

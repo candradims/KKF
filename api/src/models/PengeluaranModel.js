@@ -1,5 +1,24 @@
 import { db, supabase } from "../config/database.js";
 
+function mapPengeluaran(data) {
+  const hargaSatuan = Number(data.harga_satuan || data.hasrat);
+  const jumlah = parseInt(data.jumlah, 10);
+  if (!data.id_penawaran || !data.item || !Number.isFinite(hargaSatuan) || !hargaSatuan || !jumlah) {
+    throw new Error("Penawaran, item, harga satuan, dan jumlah harus valid");
+  }
+
+  const timestamp = new Date().toISOString();
+  return {
+    id_penawaran: data.id_penawaran,
+    item: data.item,
+    keterangan: data.keterangan,
+    harga_satuan: hargaSatuan,
+    jumlah,
+    created_at: timestamp,
+    updated_at: timestamp,
+  };
+}
+
 export class PengeluaranModel {
   // Ambil semua pengeluaran
   static async getAllPengeluaran() {
@@ -76,56 +95,14 @@ export class PengeluaranModel {
 
   // Buat pengeluaran baru
   static async createPengeluaran(pengeluaranData) {
-    try {
-      console.log("Creating pengeluaran with data:", pengeluaranData);
+    const [pengeluaran] = await this.createMultiplePengeluaran([pengeluaranData]);
+    return pengeluaran;
+  }
 
-      // Map frontend fields to database fields
-      const dbData = {
-        id_penawaran: pengeluaranData.id_penawaran,
-        item: pengeluaranData.item,
-        keterangan: pengeluaranData.keterangan,
-        harga_satuan: pengeluaranData.harga_satuan || pengeluaranData.hasrat,
-        jumlah: parseInt(pengeluaranData.jumlah),
-        // total_harga is a generated column, don't insert it
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-
-      console.log("Mapped database data:", dbData);
-
-      // Validate required fields
-      if (!dbData.id_penawaran) {
-        throw new Error("id_penawaran is required");
-      }
-      if (!dbData.item) {
-        throw new Error("item is required");
-      }
-      if (!dbData.harga_satuan || isNaN(dbData.harga_satuan)) {
-        throw new Error("harga_satuan must be a valid number");
-      }
-      if (!dbData.jumlah || isNaN(dbData.jumlah)) {
-        throw new Error("jumlah must be a valid number");
-      }
-
-      console.log("✅ Validation passed, inserting data...");
-
-      const { data, error } = await supabase
-        .from("data_pengeluaran")
-        .insert([dbData])
-        .select()
-        .single();
-
-      if (error) {
-        console.error("Supabase error creating pengeluaran:", error);
-        throw error;
-      }
-
-      console.log("Pengeluaran created successfully:", data);
-      return data;
-    } catch (error) {
-      console.error("Error in createPengeluaran:", error);
-      throw new Error(`Gagal membuat data pengeluaran: ${error.message}`);
-    }
+  static async createMultiplePengeluaran(list) {
+    const { data, error } = await db.insert("data_pengeluaran", list.map(mapPengeluaran));
+    if (error) throw new Error(`Gagal membuat data pengeluaran: ${error.message}`);
+    return data;
   }
 
   // Perbarui pengeluaran

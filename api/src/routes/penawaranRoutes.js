@@ -5,6 +5,7 @@ import {
   adminOnly,
   aktivasiOnly,
   adminOrSales,
+  penawaranEditors,
   superAdminOnly,
 } from "../middleware/auth.js";
 
@@ -28,13 +29,13 @@ router.get(
 );
 
 // Rute untuk membuat penawaran — dapat diakses oleh sales (membuat untuk diri sendiri) dan admin (membuat untuk siapa saja)
-router.post("/", adminOrSales, PenawaranController.createPenawaran);
-router.put("/:id", adminOrSales, PenawaranController.updatePenawaran);
-router.delete("/:id", adminOrSales, PenawaranController.deletePenawaran);
+router.post("/", penawaranEditors, PenawaranController.createPenawaran);
+router.put("/:id", penawaranEditors, PenawaranController.updatePenawaran);
+router.delete("/:id", penawaranEditors, PenawaranController.deletePenawaran);
 router.get("/:id/hasil", adminOrSales, PenawaranController.getHasilPenawaran);
 router.post(
   "/:id/calculate",
-  adminOrSales,
+  penawaranEditors,
   PenawaranController.calculateResult
 );
 

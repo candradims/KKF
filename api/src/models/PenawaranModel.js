@@ -146,7 +146,7 @@ export class PenawaranModel {
         ),
         lokasi_pelanggan:
           penawaranData.lokasi_pelanggan || penawaranData.lokasiPelanggan || "",
-        status: penawaranData.status || "Menunggu",
+        status: "Menunggu",
         // nama_sales akan diambil dari relasi data_user berdasarkan id_user
       };
 
@@ -290,9 +290,8 @@ export class PenawaranModel {
           penawaranData.lokasi_pelanggan || penawaranData.lokasiPelanggan;
       }
 
-      if (penawaranData.status) {
-        updateData.status = penawaranData.status;
-      }
+      // Perubahan isi penawaran harus ditinjau kembali oleh Super Admin.
+      updateData.status = "Menunggu";
 
       if (
         penawaranData.catatan ||
@@ -403,9 +402,9 @@ export class PenawaranModel {
   }
 
   // Ambil penawaran berdasarkan pengguna
-  static async getPenawaranByUser(userId) {
+  static async getPenawaranByUser(userId, status) {
     try {
-      const { data, error } = await supabase
+      const query = supabase
         .from("data_penawaran")
         .select(
           `
@@ -417,8 +416,10 @@ export class PenawaranModel {
           )
         `
         )
-        .eq("id_user", userId)
-        .order("created_at", { ascending: false });
+        .eq("id_user", userId);
+
+      if (status !== undefined) query.eq("status", status);
+      const { data, error } = await query.order("created_at", { ascending: false });
 
       if (error) throw error;
       return data;

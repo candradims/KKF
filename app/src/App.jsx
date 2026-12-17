@@ -52,6 +52,7 @@ function App() {
 
           {/* Super Admin Routes */}
           <Route path="/superAdmin/dashboard" element={<SuperAdminDashboard />} />
+          <Route path="/superAdmin/data-user" element={<DataUser />} />
           <Route path="/superAdmin/data-penawaran" element={<DataPenawaranSuperAdmin />} />
           <Route path="/superAdmin/laporan-laba" element={<LaporanLabaSuperAdmin />} />
 

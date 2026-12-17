@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
 import csv from "csv-parser";
 import stream from "stream";
+import { passwordPolicyError } from "./password.js";
 
 export class FileParser {
   static async parseFile(file) {
@@ -35,7 +36,7 @@ export class FileParser {
             mappedRow.email_user =
               row.email_user || row.email || row.Email || "";
             mappedRow.kata_sandi =
-              row.kata_sandi || row.password || row.kata_sandi || "default123";
+              row.kata_sandi || row.password || "";
             mappedRow.role_user = row.role_user || row.role || row.Role || "";
             mappedRow.target_nr =
               row.target_nr || row.target || row.target_nr || null;
@@ -87,7 +88,7 @@ export class FileParser {
                   break;
                 case "password":
                 case "kata_sandi":
-                  row.kata_sandi = values[index] || "default123";
+                  row.kata_sandi = values[index] || "";
                   break;
                 case "role":
                 case "role_user":
@@ -139,9 +140,8 @@ export class FileParser {
       errors.push("Role harus superAdmin, admin, sales, atau aktivasi");
     }
 
-    if (!userData.kata_sandi || userData.kata_sandi.trim() === "") {
-      userData.kata_sandi = "default123";
-    }
+    const passwordError = passwordPolicyError(userData.kata_sandi);
+    if (passwordError) errors.push(passwordError);
 
     if (userData.role_user === "sales" && userData.target_nr) {
       const targetNr = parseInt(userData.target_nr);

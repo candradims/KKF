@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { X, Check, User, Mail, Lock, Shield, Target, TrendingUp, Eye, EyeOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const TambahData = ({ isOpen, onClose, onSave }) => {
+const TambahData = ({ isOpen, onClose, onSave, canManageSuperAdmin }) => {
   const [formData, setFormData] = useState({
     nama: '',
     email: '',
@@ -406,13 +406,13 @@ const TambahData = ({ isOpen, onClose, onSave }) => {
                     <input
                       type={showPassword ? 'password' : 'text'}
                       name="password"
-                      placeholder="Minimal 8 karakter"
+                      placeholder="Minimal 15 karakter"
                       value={formData.password}
                       onChange={handleChange}
                       onFocus={() => setFocusedField('password')}
                       onBlur={() => setFocusedField('')}
                       required
-                      minLength={8}
+                      minLength={15}
                       style={{ ...inputStyle('password'), paddingRight: '48px' }}
                     />
                     <div
@@ -468,7 +468,7 @@ const TambahData = ({ isOpen, onClose, onSave }) => {
                       }}
                     >
                       <option value="" disabled hidden>Pilih role user</option>
-                      <option value="superAdmin">👑 Super Admin</option>
+                      {canManageSuperAdmin && <option value="superAdmin">👑 Super Admin</option>}
                       <option value="admin">👨‍💼 Admin</option>
                       <option value="sales">💼 Sales</option>
                       <option value="aktivasi">⚡ Aktivasi</option>

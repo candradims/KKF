@@ -1,4 +1,9 @@
 import { UserModel } from "../models/UserModel.js";
+import { passwordPolicyError } from "../utils/password.js";
+
+const validRoles = ["superAdmin", "admin", "sales", "aktivasi"];
+const protectedRoleMessage = "Hanya Super Admin yang dapat mengelola akun Super Admin.";
+const canManageRole = (actor, role) => role !== "superAdmin" || actor.role_user === "superAdmin";
 
 export class AdminController {
   // Ambil semua pengguna (Khusus Admin)
@@ -35,13 +40,18 @@ export class AdminController {
       }
 
       // Validasi role (tambahkan 'aktivasi')
-      const validRoles = ["superAdmin", "admin", "sales", "aktivasi"];
       if (!validRoles.includes(role_user)) {
         return res.status(400).json({
           success: false,
           message: "Role harus superAdmin, admin, sales, atau aktivasi",
         });
       }
+
+      if (!canManageRole(req.user, role_user)) {
+        return res.status(403).json({ success: false, message: protectedRoleMessage });
+      }
+      const passwordError = passwordPolicyError(kata_sandi);
+      if (passwordError) return res.status(400).json({ success: false, message: passwordError });
 
       // Cek email sudah ada
       const existingUser = await UserModel.getUserByEmail(email_user);
@@ -131,13 +141,15 @@ export class AdminController {
         updateData.email_user = email_user;
       }
 
-      if (kata_sandi && kata_sandi.trim() !== "") {
+      if (kata_sandi) {
+        const passwordError = passwordPolicyError(kata_sandi);
+        if (passwordError) return res.status(400).json({ success: false, message: passwordError });
         updateData.kata_sandi = kata_sandi;
       }
 
       if (role_user) {
         // Validasi role (tambahkan 'aktivasi')
-        if (!["superAdmin", "admin", "sales", "aktivasi"].includes(role_user)) {
+        if (!validRoles.includes(role_user)) {
           console.log("❌ Invalid role:", role_user);
           return res.status(400).json({
             success: false,
@@ -162,7 +174,15 @@ export class AdminController {
           target_nr !== null && target_nr !== "" ? parseInt(target_nr) : null;
       }
 
-      const updatedUser = await UserModel.updateUser(id, updateData);
+      const target = await UserModel.getUserById(id);
+      if (!target) return res.status(404).json({ success: false, message: "Pengguna tidak ditemukan" });
+      if (!canManageRole(req.user, target.role_user) || !canManageRole(req.user, role_user)) {
+        return res.status(403).json({ success: false, message: protectedRoleMessage });
+      }
+
+      const updatedUser = await UserModel.updateUser(id, updateData, {
+        excludeSuperAdmin: req.user.role_user !== "superAdmin",
+      });
 
       if (!updatedUser || updatedUser.length === 0) {
         return res.status(404).json({
@@ -194,7 +214,15 @@ export class AdminController {
     try {
       const { id } = req.params;
 
-      const deletedUser = await UserModel.deleteUser(id);
+      const target = await UserModel.getUserById(id);
+      if (!target) return res.status(404).json({ success: false, message: "Pengguna tidak ditemukan" });
+      if (!canManageRole(req.user, target.role_user)) {
+        return res.status(403).json({ success: false, message: protectedRoleMessage });
+      }
+
+      const deletedUser = await UserModel.deleteUser(id, {
+        excludeSuperAdmin: req.user.role_user !== "superAdmin",
+      });
 
       if (!deletedUser || deletedUser.length === 0) {
         return res.status(404).json({
@@ -337,12 +365,21 @@ export class AdminController {
           }
 
           // Validasi role (tambahkan 'aktivasi')
-          const validRoles = ["superAdmin", "admin", "sales", "aktivasi"];
           if (!validRoles.includes(role_user)) {
             results.failed.push({
               user,
               error: "Role harus superAdmin, admin, sales, atau aktivasi",
             });
+            continue;
+          }
+
+          if (!canManageRole(req.user, role_user)) {
+            results.failed.push({ user, error: protectedRoleMessage });
+            continue;
+          }
+          const passwordError = passwordPolicyError(kata_sandi);
+          if (passwordError) {
+            results.failed.push({ user, error: passwordError });
             continue;
           }
 

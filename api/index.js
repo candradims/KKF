@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import { pathToFileURL } from "node:url";
 import adminRoutes from "./src/routes/adminRoutes.js";
 import layananRoutes from "./src/routes/layananRoutes.js";
 import penawaranRoutes from "./src/routes/penawaranRoutes.js";
@@ -13,6 +14,7 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+if (process.env.TRUST_PROXY_HOPS === "1") app.set("trust proxy", 1);
 
 // Middleware
 app.use(cors());
@@ -54,7 +56,7 @@ app.use((err, req, res, next) => {
 });
 
 // 404 handler
-app.use("*", (req, res) => {
+app.use((req, res) => {
   res.status(404).json({
     success: false,
     message: "Rute tidak ditemukan",
@@ -62,11 +64,10 @@ app.use("*", (req, res) => {
   });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`🚀 KKF API Server is running on port ${PORT}`);
-  console.log(`🌐 Health check: http://localhost:${PORT}`);
-  console.log(`📚 API Base URL: http://localhost:${PORT}/api`);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  app.listen(PORT, () => {
+    console.log(`KKF API berjalan di port ${PORT}`);
+  });
+}
 
 export default app;

@@ -24,6 +24,7 @@ const Navbar = ({ isSidebarOpen, toggleSidebar }) => {
       "/admin/dashboard": "Dashboard",
       "/sales/dashboard": "Dashboard",
       "/superAdmin/dashboard": "Dashboard",
+      "/superAdmin/data-user": "Data User",
       "/superAdmin/data-penawaran": "Data Penawaran",
       "/superAdmin/laporan-laba": "Analisis",
       "/data-user": "Data User",

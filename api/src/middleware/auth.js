@@ -68,6 +68,7 @@ export const adminOnly = authorize(["admin", "superAdmin"]);
 
 // Middleware khusus untuk sales
 export const salesOnly = authorize(["sales"]);
+export const penawaranEditors = authorize(["admin", "superAdmin", "sales"]);
 
 // Middleware untuk admin dan sales
 export const adminOrSales = authorize([

@@ -4,6 +4,19 @@ import { promisify } from "node:util";
 const deriveKey = promisify(scrypt);
 const hashPattern = /^scrypt\$v1\$([A-Za-z0-9_-]{22})\$([A-Za-z0-9_-]{43})$/;
 const scryptOptions = { N: 2 ** 15, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
+const blockedPasswords = new Set([
+  "default123", "password123", "password456", "password789",
+  "passwordpassword", "123456789012345", "qwertyuiopasdfg",
+]);
+
+export function passwordPolicyError(password) {
+  if (typeof password === "string") {
+    const length = Array.from(password).length;
+    if (length >= 15 && length <= 128 && password.trim() &&
+        !blockedPasswords.has(password.trim().toLowerCase())) return null;
+  }
+  return "Gunakan 15 sampai 128 karakter dan hindari kata sandi umum atau bawaan.";
+}
 
 export const isPasswordHash = (value) => typeof value === "string" && hashPattern.test(value);
 

@@ -51,6 +51,12 @@ const Sidebar = () => {
       color: colors.secondary
     },
     {
+      title: "Data User",
+      path: "/superAdmin/data-user",
+      icon: <PeopleIcon />,
+      color: colors.secondary
+    },
+    {
       title: "Data Penawaran",
       path: "/superAdmin/data-penawaran",
       icon: <BuildIcon />,

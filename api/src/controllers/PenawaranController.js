@@ -1601,7 +1601,9 @@ export class PenawaranController {
         });
       }
 
-      const penawaran = await PenawaranModel.getPenawaranByStatus(status);
+      const penawaran = req.user.role_user === "sales"
+        ? await PenawaranModel.getPenawaranByUser(req.user.id_user, status)
+        : await PenawaranModel.getPenawaranByStatus(status);
 
       res.status(200).json({
         success: true,

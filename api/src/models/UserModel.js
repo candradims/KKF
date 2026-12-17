@@ -116,7 +116,7 @@ export class UserModel {
   }
 
   // Perbarui pengguna
-  static async updateUser(id, userData) {
+  static async updateUser(id, userData, { excludeSuperAdmin = false } = {}) {
     try {
       console.log("📝 UserModel - Updating user with id:", id);
 
@@ -139,11 +139,12 @@ export class UserModel {
         updateData.kata_sandi = await hashPassword(updateData.kata_sandi);
       }
 
-      const { data, error } = await supabase
+      const query = supabase
         .from("data_user")
         .update(updateData)
-        .eq("id_user", id)
-        .select(userColumns);
+        .eq("id_user", id);
+      if (excludeSuperAdmin) query.neq("role_user", "superAdmin");
+      const { data, error } = await query.select(userColumns);
 
       if (error) {
         console.error("❌ Supabase error in updateUser:", error);
@@ -151,11 +152,6 @@ export class UserModel {
         console.error("❌ Error message:", error.message);
         console.error("❌ Error details:", error.details);
         throw new Error(`Supabase error: ${error.message}`);
-      }
-
-      if (!data || data.length === 0) {
-        console.log("❌ No user found with ID:", id);
-        throw new Error("User tidak ditemukan atau tidak ada perubahan");
       }
 
       console.log("✅ User updated successfully:", data);
@@ -167,15 +163,16 @@ export class UserModel {
   }
 
   // Hapus pengguna
-  static async deleteUser(id) {
+  static async deleteUser(id, { excludeSuperAdmin = false } = {}) {
     try {
       console.log("🗑️ Deleting user with id:", id);
 
-      const { data, error } = await supabase
+      const query = supabase
         .from("data_user")
         .delete()
-        .eq("id_user", id)
-        .select(userColumns);
+        .eq("id_user", id);
+      if (excludeSuperAdmin) query.neq("role_user", "superAdmin");
+      const { data, error } = await query.select(userColumns);
 
       if (error) {
         console.error("❌ Supabase error in deleteUser:", error);

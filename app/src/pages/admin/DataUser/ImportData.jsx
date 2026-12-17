@@ -29,22 +29,22 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
       {
         nama_user: 'John Doe',
         email_user: 'john@example.com',
-        kata_sandi: 'password123',
+        kata_sandi: '',
         role_user: 'sales',
         target_nr: 10000000
       },
       {
         nama_user: 'Jane Smith',
         email_user: 'jane@example.com', 
-        kata_sandi: 'password456',
+        kata_sandi: '',
         role_user: 'admin',
         target_nr: ''
       },
       {
         nama_user: 'Bob Johnson',
         email_user: 'bob@example.com',
-        kata_sandi: 'password789',
-        role_user: 'superAdmin',
+        kata_sandi: '',
+        role_user: 'aktivasi',
         target_nr: ''
       }
     ];
@@ -137,9 +137,9 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
     // CSV template tanpa petunjuk, langsung header dan data
     const csvContent = [
       'nama_user,email_user,kata_sandi,role_user,target_nr',
-      'John Doe,john@example.com,password123,sales,10000000',
-      'Jane Smith,jane@example.com,password456,admin,',
-      'Bob Johnson,bob@example.com,password789,superAdmin,'
+      'John Doe,john@example.com,,sales,10000000',
+      'Jane Smith,jane@example.com,,admin,',
+      'Bob Johnson,bob@example.com,,aktivasi,'
     ].join('\n');
 
     // Add BOM for UTF-8 to ensure proper encoding in Excel
@@ -229,7 +229,7 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
               kata_sandi: 
                 row.kata_sandi || row.password || 
                 rowLower.kata_sandi || rowLower.password || 
-                row['Kata Sandi'] || row['kata sandi'] || 'default123',
+                row['Kata Sandi'] || row['kata sandi'] || '',
               
               role_user: 
                 row.role_user || row.role || 
@@ -321,7 +321,7 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
               } else if (header.includes('email')) {
                 row.email_user = value.toLowerCase();
               } else if (header.includes('password') || header.includes('kata_sandi') || header.includes('sandi')) {
-                row.kata_sandi = value || 'default123';
+                row.kata_sandi = value;
               } else if (header.includes('role')) {
                 row.role_user = value;
               } else if (header.includes('target')) {
@@ -395,7 +395,7 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
       const validatedUser = {
         nama_user: user.nama_user.trim(),
         email_user: user.email_user.trim().toLowerCase(),
-        kata_sandi: String(user.kata_sandi || 'default123'),
+        kata_sandi: String(user.kata_sandi ?? ''),
         role_user: normalizedRole,
         target_nr: user.target_nr && !isNaN(user.target_nr) ? parseInt(user.target_nr) : null
       };
@@ -442,6 +442,10 @@ const ImportData = ({ isOpen, onClose, onImport }) => {
           return;
         }
 
+        if (validUsers.some((user) => Array.from(user.kata_sandi).length < 15 || !user.kata_sandi.trim())) {
+          setError('Isi kata sandi unik minimal 15 karakter untuk setiap akun di berkas impor.');
+          return;
+        }
 
         const response = await authenticatedFetch(`${API_CONFIG.BASE_URL}/admin/users/import`, {
           method: 'POST',
