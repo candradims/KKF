@@ -19,7 +19,7 @@ Buka `api/.env` dan ganti nilai contoh dengan konfigurasi proyek Supabase KKF.
 
 - `SUPABASE_URL` diisi dengan **Project URL** dari menu **Connect**.
 - `SUPABASE_ANON_KEY` diisi dengan key **anon** atau **Publishable key** dari **Settings → API Keys** di proyek yang sama.
-- `PORT` diisi `3000` agar sesuai dengan alamat API yang digunakan frontend lokal. Docker Compose menetapkan port internal API ke `3000`.
+- Docker Compose menetapkan `PORT` internal backend ke `3000`.
 
 ### 2. Menjalankan dengan Docker Compose
 
@@ -36,20 +36,4 @@ Nginx menyajikan frontend dan meneruskan permintaan `/api/` ke container Express
 ```bash
 docker compose logs -f
 docker compose down
-```
-
-### 3. Menjalankan Backend Secara Lokal
-
-```bash
-cd api
-npm install
-npm run dev
-```
-
-### 4. Menjalankan Frontend Secara Lokal
-
-```bash
-cd app
-npm install
-npm run dev
 ```
