@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { X, Plus, Calculator, Check, User, FileText, ClipboardList, BarChart3, DollarSign, Package, Settings, MapPin } from "lucide-react";
-import { getUserData, getAuthHeaders, adminAPI } from '../../../utils/api';
+import { API_CONFIG, getUserData, getAuthHeaders, adminAPI } from '../../../utils/api';
 import { motion, AnimatePresence } from "framer-motion";
 
 const layananOptions = [
@@ -389,7 +389,7 @@ const Edit = ({ isOpen, onClose, onSave, editData }) => {
         throw new Error('No user data found');
       }
       
-      const response = await fetch(`http://localhost:3000/api/penawaran/${penawaranId}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -599,7 +599,7 @@ const Edit = ({ isOpen, onClose, onSave, editData }) => {
         throw new Error('No user data found');
       }
       
-      const response = await fetch('http://localhost:3000/api/layanan', {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -661,7 +661,7 @@ const Edit = ({ isOpen, onClose, onSave, editData }) => {
       // Get auth headers using utility function
       const headers = getAuthHeaders();
 
-      const response = await fetch(`http://localhost:3000/api/pengeluaran/penawaran/${penawaranId}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${penawaranId}`, {
         headers: headers
       });
 

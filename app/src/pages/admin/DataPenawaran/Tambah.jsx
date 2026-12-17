@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { X, Plus, Calculator, Check, User, FileText, ClipboardList, BarChart3, DollarSign, Package, Settings, MapPin } from "lucide-react";
-import { getUserData, adminAPI } from "../../../utils/api";
+import { API_CONFIG, getUserData, adminAPI } from "../../../utils/api";
 import { motion, AnimatePresence } from "framer-motion";
 
 const layananOptions = [
@@ -381,7 +381,7 @@ const Tambah = ({ isOpen, onClose, onSave }) => {
         return;
       }
       
-      const response = await fetch('http://localhost:3000/api/layanan', {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

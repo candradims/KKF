@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_CONFIG } from '../utils/api';
 import logoImage from '../assets/Logo_PLN_Icon_Plus.png';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ArrowLeft, Key, CheckCircle } from "lucide-react";
@@ -239,7 +240,7 @@ const ForgotPassword = () => {
     }
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/reset-password", {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/auth/reset-password`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

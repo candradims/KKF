@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
-import { pengeluaranAPI, getUserData, getAuthHeaders } from '../../../utils/api';
+import { API_CONFIG, pengeluaranAPI, getUserData, getAuthHeaders } from '../../../utils/api';
 
 // Helper function untuk konversi diskon
 const convertDiscountToPercentage = (discount) => {
@@ -40,7 +40,7 @@ const DetailPenawaran = ({ isOpen, onClose, detailData, refreshTrigger }) => {
     try {
       console.log("🔍 Loading full detail data for penawaran:", detailData.id_penawaran);
       
-      const response = await fetch(`http://localhost:3000/api/penawaran/${detailData.id_penawaran}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${detailData.id_penawaran}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -122,7 +122,7 @@ const DetailPenawaran = ({ isOpen, onClose, detailData, refreshTrigger }) => {
       
       const headers = getAuthHeaders();
       // Try to get existing hasil penawaran first
-      let response = await fetch(`http://localhost:3000/api/penawaran/${penawaranId}/hasil`, {
+      let response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/hasil`, {
         method: 'GET',
         headers: headers
       });
@@ -167,7 +167,7 @@ const DetailPenawaran = ({ isOpen, onClose, detailData, refreshTrigger }) => {
           totalHargaFinal
         });
         
-        response = await fetch(`http://localhost:3000/api/penawaran/${penawaranId}/calculate`, {
+        response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/calculate`, {
           method: 'POST',
           headers: {
             ...headers,
@@ -239,7 +239,7 @@ const DetailPenawaran = ({ isOpen, onClose, detailData, refreshTrigger }) => {
       }
       
       // Using the existing API endpoint for pengeluaran by penawaran ID
-      const url = `http://localhost:3000/api/pengeluaran/penawaran/${penawaranId}`;
+      const url = `${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${penawaranId}`;
       console.log('📡 Making request to:', url);
       console.log('📡 With headers:', headers);
       

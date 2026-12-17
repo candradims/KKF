@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, ChevronDown, ChevronUp } from 'lucide-react';
-import { getUserData, getAuthHeaders } from '../../../utils/api';
+import { API_CONFIG, getUserData, getAuthHeaders } from '../../../utils/api';
 
 // Helper function untuk konversi diskon
 const convertDiscountToPercentage = (discount) => {
@@ -40,7 +40,7 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
     try {
       console.log("🔍 Loading full detail data for penawaran:", detailData.id_penawaran);
       
-      const response = await fetch(`http://localhost:3000/api/penawaran/${detailData.id_penawaran}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${detailData.id_penawaran}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -132,7 +132,7 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
       const headers = getAuthHeaders();
       
       // Try to get existing hasil penawaran first
-      let response = await fetch(`http://localhost:3000/api/penawaran/${penawaranId}/hasil`, {
+      let response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/hasil`, {
         method: 'GET',
         headers: headers
       });
@@ -158,7 +158,7 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
       }
       
       if (needsRecalculation) {
-        response = await fetch(`http://localhost:3000/api/penawaran/${penawaranId}/calculate`, {
+        response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}/calculate`, {
           method: 'POST',
           headers: headers
         });
@@ -314,7 +314,7 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
         throw new Error('User not authenticated');
       }
 
-      const response = await fetch(`http://localhost:3000/api/pengeluaran/penawaran/${detailData.id}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${detailData.id}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

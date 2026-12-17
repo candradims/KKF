@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { API_CONFIG } from '../../../utils/api';
 import { X, Check, Settings, MapPin, Box, Server, Cpu, DollarSign, Tag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -48,7 +49,7 @@ const TambahLayanan = ({ isOpen, onClose, onSave }) => {
     try {
       console.log("🔍 Fetching options from database");
       
-      const response = await fetch('http://localhost:3000/api/layanan/public');
+      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan/public`);
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       
       const result = await response.json();

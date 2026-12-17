@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, AlertTriangle, Check, User, FileText, BarChart3, Settings, Package, DollarSign, Calculator, ClipboardList, MapPin } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getUserData, getAuthHeaders } from '../../../utils/api';
+import { API_CONFIG, getUserData, getAuthHeaders } from '../../../utils/api';
 
 const Hapus = ({ isOpen, onClose, onConfirm, deleteData }) => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -86,7 +86,7 @@ const Hapus = ({ isOpen, onClose, onConfirm, deleteData }) => {
       console.log('📋 Loading pengeluaran data for penawaran ID:', deleteData.id_penawaran);
 
       const headers = getAuthHeaders();
-      const response = await fetch(`http://localhost:3000/api/pengeluaran/penawaran/${deleteData.id_penawaran}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${deleteData.id_penawaran}`, {
         method: 'GET',
         headers: headers,
       });
@@ -148,7 +148,7 @@ const Hapus = ({ isOpen, onClose, onConfirm, deleteData }) => {
         throw new Error('No user data found');
       }
       
-      const response = await fetch(`http://localhost:3000/api/penawaran/${penawaranId}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${penawaranId}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -203,7 +203,7 @@ const Hapus = ({ isOpen, onClose, onConfirm, deleteData }) => {
         try {
           const headers = getAuthHeaders();
           
-          const pengeluaranResponse = await fetch(`http://localhost:3000/api/pengeluaran/penawaran/${deleteData.id_penawaran}`, {
+          const pengeluaranResponse = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${deleteData.id_penawaran}`, {
             method: 'GET',
             headers: headers,
           });
@@ -216,7 +216,7 @@ const Hapus = ({ isOpen, onClose, onConfirm, deleteData }) => {
               for (const pengeluaran of pengeluaranData.data) {
                 console.log('🗑️ Deleting pengeluaran ID:', pengeluaran.id_pengeluaran);
                 
-                const deletePengeluaranResponse = await fetch(`http://localhost:3000/api/pengeluaran/${pengeluaran.id_pengeluaran}`, {
+                const deletePengeluaranResponse = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/${pengeluaran.id_pengeluaran}`, {
                   method: 'DELETE',
                   headers: headers,
                 });

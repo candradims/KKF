@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Package, MapPin, Calendar, User, Building, DollarSign, Check, Wrench } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getUserData, getAuthHeaders } from '../../../utils/api';
+import { API_CONFIG, getUserData, getAuthHeaders } from '../../../utils/api';
 import Edit from './Edit';
 
 const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
@@ -28,7 +28,7 @@ const DetailPenawaran = ({ isOpen, onClose, detailData }) => {
     try {
       console.log("🔍 Loading full detail data for penawaran:", detailData.id_penawaran);
       
-      const response = await fetch(`http://localhost:3000/api/penawaran/${detailData.id_penawaran}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${detailData.id_penawaran}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

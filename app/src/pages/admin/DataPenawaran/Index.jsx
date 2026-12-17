@@ -4,7 +4,7 @@ import Detail from './Detail';
 import Tambah from './Tambah';
 import Edit from './Edit';
 import Hapus from './Hapus';
-import { penawaranAPI, getUserData } from '../../../utils/api';
+import { API_CONFIG, penawaranAPI, getUserData } from '../../../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Helper function untuk konversi diskon
@@ -506,7 +506,7 @@ const Index = () => {
         finalCatatan = `Status diubah oleh Admin menjadi ${newStatus}`;
       }
       
-      const response = await fetch(`http://localhost:3000/api/penawaran/${selectedStatusItem.id}/status`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${selectedStatusItem.id}/status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -606,7 +606,7 @@ const Index = () => {
       console.log("📝 Updating discount for penawaran:", selectedDiscountItem.id, "to:", newDiscount);
       
       const userData = getUserData();
-      const response = await fetch(`http://localhost:3000/api/penawaran/${selectedDiscountItem.id}/discount`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${selectedDiscountItem.id}/discount`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

@@ -3,7 +3,7 @@ import { Eye, Plus, RotateCcw, Download, Filter, Calendar, Check, X, MapPin } fr
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import Detail from './crud-penawaran/Detail';
-import { penawaranAPI, getUserData } from '../../utils/api';
+import { API_CONFIG, penawaranAPI, getUserData } from '../../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Helper function untuk konversi diskon
@@ -275,7 +275,7 @@ const Penawaran = () => {
           
           // Fetch full detail using direct fetch (same as Detail.jsx)
           const userData = getUserData();
-          const detailResponse = await fetch(`http://localhost:3000/api/penawaran/${item.id_penawaran}`, {
+          const detailResponse = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${item.id_penawaran}`, {
             method: 'GET',
             headers: {
               'Content-Type': 'application/json',
@@ -301,7 +301,7 @@ const Penawaran = () => {
           try {
             const userData = getUserData();
             if (userData) {
-              const response = await fetch(`http://localhost:3000/api/pengeluaran/penawaran/${item.id_penawaran}`, {
+              const response = await fetch(`${API_CONFIG.BASE_URL}/pengeluaran/penawaran/${item.id_penawaran}`, {
                 method: 'GET',
                 headers: {
                   'Content-Type': 'application/json',

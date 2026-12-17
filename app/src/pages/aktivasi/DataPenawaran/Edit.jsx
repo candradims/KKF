@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Package, MapPin, Building, User, DollarSign, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getUserData, getAuthHeaders } from '../../../utils/api';
+import { API_CONFIG, getUserData, getAuthHeaders } from '../../../utils/api';
 
 const Edit = ({ 
   isOpen, 
@@ -94,7 +94,7 @@ const Edit = ({
       setLoading(true);
       console.log("🔄 Loading master services untuk pemasangan:", selectedPemasangan);
       
-      const response = await fetch(`http://localhost:3000/api/master-aktivasi?jenis_pemasangan=${selectedPemasangan}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi?jenis_pemasangan=${selectedPemasangan}`, {
         method: 'GET',
         headers: getAuthHeaders()
       });
@@ -214,7 +214,7 @@ const Edit = ({
 
       // Use new endpoint: PUT /api/penawaran/layanan/:id/tarif-akses
       const response = await fetch(
-        `http://localhost:3000/api/penawaran/layanan/${layananData?.id}/tarif-akses`,
+        `${API_CONFIG.BASE_URL}/penawaran/layanan/${layananData?.id}/tarif-akses`,
         {
           method: 'PUT',
           headers: {
@@ -250,7 +250,7 @@ const Edit = ({
     try {
       console.log("🔍 Checking if all layanan have tarif_akses for penawaran:", idPenawaran);
       
-      const response = await fetch(`http://localhost:3000/api/penawaran/${idPenawaran}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/penawaran/${idPenawaran}`, {
         method: 'GET',
         headers: getAuthHeaders()
       });

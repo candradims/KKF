@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { API_CONFIG } from '../../../utils/api';
 import { X, Check, Package, MapPin, Cpu, Server, DollarSign, Tag } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -103,7 +104,7 @@ const EditLayanan = ({ isOpen, onClose, onSave, initialData }) => {
       try {
         console.log("🔍 Fetching options from database");
         
-        const response = await fetch('http://localhost:3000/api/layanan/public');
+        const response = await fetch(`${API_CONFIG.BASE_URL}/layanan/public`);
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         
         const result = await response.json();

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_CONFIG } from '../../../utils/api';
 import { Upload, Check, X, FileSpreadsheet, Download } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import * as XLSX from 'xlsx'; 
@@ -452,7 +453,7 @@ const parseExcel = (file) => {
       // DAPATKAN HEADERS AUTHENTICATION DARI LOCALSTORAGE ATAU CONTEXT
       const authHeaders = getAuthHeaders();
       
-      const response = await fetch('http://localhost:3000/api/layanan/public/import', {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/layanan/public/import`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

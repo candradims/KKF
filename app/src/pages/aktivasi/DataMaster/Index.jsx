@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getAuthHeaders, getUserData } from '../../../utils/api';
+import { API_CONFIG, getAuthHeaders, getUserData } from '../../../utils/api';
 import { Eye, Edit2, Trash2, Plus, FileSpreadsheet, RotateCcw, Search, Package, Filter, Calendar } from 'lucide-react';
 import TambahData from './Tambah';
 import EditData from './Edit';
@@ -68,7 +68,7 @@ const Index = () => {
 
   const fetchMasterData = async () => {
     try {
-      const response = await fetch('http://localhost:3000/api/master-aktivasi');
+      const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi`);
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       
       const result = await response.json();
@@ -176,7 +176,7 @@ const Index = () => {
       }
       const headers = getAuthHeaders();
 
-      const response = await fetch('http://localhost:3000/api/master-aktivasi', {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi`, {
         method: 'POST',
         headers: {
           ...headers
@@ -262,7 +262,7 @@ const Index = () => {
       }
       const headers = getAuthHeaders();
 
-      const response = await fetch(`http://localhost:3000/api/master-aktivasi/${idToUse}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi/${idToUse}`, {
         method: 'PUT',
         headers: {
           ...headers
@@ -306,7 +306,7 @@ const Index = () => {
       }
       const headers = getAuthHeaders();
 
-      const response = await fetch(`http://localhost:3000/api/master-aktivasi/${dataId}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi/${dataId}`, {
         method: 'DELETE',
         headers: {
           ...headers

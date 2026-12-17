@@ -1,4 +1,5 @@
 ﻿import React, { useState } from 'react';
+import { API_CONFIG } from '../../../utils/api';
 import { Upload, Check, X, FileSpreadsheet, Download } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import * as XLSX from 'xlsx'; 
@@ -481,7 +482,7 @@ const Import = ({ isOpen, onClose, onImport }) => {
           'Content-Type': 'application/json'
         });
 
-        const response = await fetch('http://localhost:3000/api/master-aktivasi/import', {
+        const response = await fetch(`${API_CONFIG.BASE_URL}/master-aktivasi/import`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

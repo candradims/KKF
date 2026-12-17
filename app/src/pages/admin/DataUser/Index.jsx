@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_CONFIG } from '../../../utils/api';
 import { Eye, Edit2, Trash2, Plus, FileSpreadsheet, RotateCcw, Search, Users, Calendar, Filter } from 'lucide-react';
 import TambahData from './TambahData';
 import EditData from './EditData';
@@ -51,7 +52,7 @@ const Index = () => {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch('http://localhost:3000/api/admin/users');
+      const response = await fetch(`${API_CONFIG.BASE_URL}/admin/users`);
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       
       const result = await response.json();
@@ -93,7 +94,7 @@ const Index = () => {
   const fetchRoles = async () => {
     try {
       // Try to use the admin roles endpoint
-      const response = await fetch('http://localhost:3000/api/admin/users/roles');
+      const response = await fetch(`${API_CONFIG.BASE_URL}/admin/users/roles`);
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 
       const result = await response.json();
@@ -212,7 +213,7 @@ const Index = () => {
 
       console.log("📝 Frontend - Final request body:", requestBody);
 
-      const response = await fetch('http://localhost:3000/api/admin/users', {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/admin/users`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -303,7 +304,7 @@ const Index = () => {
 
       console.log("📝 Frontend - Final payload:", updatePayload);
 
-      const response = await fetch(`http://localhost:3000/api/admin/users/${editingUser.id}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/admin/users/${editingUser.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -340,7 +341,7 @@ const Index = () => {
     try {
       console.log("🗑️ Deleting user with ID:", userId);
       
-      const response = await fetch(`http://localhost:3000/api/admin/users/${userId}`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/admin/users/${userId}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
