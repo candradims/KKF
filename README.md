@@ -7,14 +7,19 @@ cd kkf
 ```
 
 ## 🚀 Cara Menjalankan Aplikasi
-### 1. Menyiapkan Database 
-Pastikan Anda menyesuaikan file .env di folder api:
+### 1. Menyiapkan Database
 
-```bash
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-PORT=
+Jika `api/.env` belum ada, salin [template env](api/.env.example) dari folder utama repositori.
+
+```powershell
+Copy-Item api/.env.example api/.env
 ```
+
+Buka `api/.env` dan ganti nilai contoh dengan konfigurasi proyek Supabase KKF.
+
+- `SUPABASE_URL` diisi dengan **Project URL** dari menu **Connect**.
+- `SUPABASE_ANON_KEY` diisi dengan key **anon** atau **Publishable key** dari **Settings → API Keys** di proyek yang sama.
+- `PORT` diisi `3000` agar sesuai dengan alamat API yang digunakan frontend lokal.
 
 ### 2. Menjalankan Backend
 

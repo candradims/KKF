@@ -4,12 +4,12 @@ export class AuthController {
   // Login
   static async login(req, res) {
     try {
-      const { email_user, kata_sandi, role_user } = req.body;
+      const { email_user, kata_sandi } = req.body ?? {};
 
-      if (!email_user || !kata_sandi || !role_user) {
+      if (!email_user || !kata_sandi) {
         return res.status(400).json({
           success: false,
-          message: "Email, kata sandi, dan role wajib diisi",
+          message: "Email dan kata sandi wajib diisi",
         });
       }
 
@@ -28,14 +28,6 @@ export class AuthController {
         return res.status(401).json({
           success: false,
           message: "Password salah",
-        });
-      }
-
-      // Periksa role
-      if (user.role_user !== role_user) {
-        return res.status(403).json({
-          success: false,
-          message: `Role tidak sesuai. Expected: ${role_user}, Actual: ${user.role_user}`,
         });
       }
 

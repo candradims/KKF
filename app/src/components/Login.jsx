@@ -3,23 +3,29 @@ import logoImage from '../assets/Logo_PLN_Icon_Plus.png';
 import loginImage from '../assets/Login.png';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from "lucide-react";
+import { API_CONFIG } from '../utils/api';
+
+const roleDestinations = new Map([
+  ['sales', '/sales/dashboard'],
+  ['admin', '/admin/dashboard'],
+  ['superAdmin', '/superAdmin/dashboard'],
+  ['aktivasi', '/aktivasi/data-penawaran']
+]);
 
 const Login = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    role: ''
+    password: ''
   });
 
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
-  const [showModal, setShowModal] = useState(false);
+  const [loginSuccess, setLoginSuccess] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [focusedField, setFocusedField] = useState('');
-  const [userName, setUserName] = useState('');
 
   const colors = {
     primary: '#035b71',
@@ -266,44 +272,46 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
 
-    if (!formData.email || !formData.password || !formData.role) {
-      setMessage({ type: 'error', text: 'Semua field harus diisi!' });
-      setIsLoading(false);
+    if (!formData.email || !formData.password) {
+      setMessage({ type: 'error', text: 'Email dan kata sandi wajib diisi' });
       return;
     }
 
+    setIsLoading(true);
+    setMessage({ type: '', text: '' });
+
     try {
-      const response = await fetch('http://localhost:3000/api/auth/login', {
+      const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH.LOGIN}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           email_user: formData.email,
-          kata_sandi: formData.password,
-          role_user: formData.role
+          kata_sandi: formData.password
         })
       });
 
       const result = await response.json();
 
       if (response.ok && result.success) {
+        const destination = roleDestinations.get(result.data?.role_user);
+        if (!destination) {
+          setMessage({ type: 'error', text: 'Role akun belum didukung. Hubungi administrator.' });
+          return;
+        }
+
         const userDataToStore = {
+          ...result.data,
           nama_user: result.data.nama_user || result.data.name || result.data.nama || formData.email.split('@')[0],
-          email_user: result.data.email_user || result.data.email || formData.email,
-          role_user: result.data.role_user || result.data.role || formData.role,
-          ...result.data
+          email_user: result.data.email_user || result.data.email || formData.email
         };
         
-        console.log("Data yang disimpan ke localStorage:", userDataToStore);
         localStorage.setItem('userData', JSON.stringify(userDataToStore));
         localStorage.setItem('userRole', userDataToStore.role_user);
         
-        setUserName(userDataToStore.nama_user);
-        setShowModal(true);
-        setIsLoading(false);
+        setLoginSuccess({ name: userDataToStore.nama_user, destination });
       } else {
         let errorMessage = "Login gagal";
         
@@ -313,19 +321,17 @@ const Login = () => {
           errorMessage = "Password yang Anda masukkan salah";
         } else if (result.message === "Akun tidak aktif") {
           errorMessage = "Akun Anda tidak aktif. Hubungi administrator";
-        } else if (result.message && result.message.includes("Role tidak sesuai")) {
-          errorMessage = "Role yang dipilih tidak sesuai dengan akun Anda";
         } else {
           errorMessage = result.message || "Login gagal";
         }
         
         setMessage({ type: "error", text: errorMessage });
-        setIsLoading(false);
       }
       
     } catch (error) {
       console.error("Login error:", error);
       setMessage({ type: "error", text: "Terjadi kesalahan koneksi server" });
+    } finally {
       setIsLoading(false);
     }
   };
@@ -1164,99 +1170,6 @@ const Login = () => {
               </div>
             </div>
 
-            {/* Enhanced Role Dropdown */}
-            <div style={{ position: 'relative' }}>
-              <label htmlFor="role" style={{
-                display: 'block',
-                fontSize: '0.9rem',
-                fontWeight: '600',
-                color: 'rgba(255, 255, 255, 0.9)',
-                marginBottom: '0.75rem',
-                paddingLeft: '0.5rem',
-                letterSpacing: '0.5px'
-              }}>
-                Role
-              </label>
-              <div style={{ position: 'relative' }}>
-                <select
-                  id="role"
-                  name="role"
-                  value={formData.role}
-                  onChange={handleInputChange}
-                  onFocus={() => setFocusedField('role')}
-                  onBlur={() => setFocusedField('')}
-                  className="input-glow"
-                  style={{
-                    width: '100%',
-                    padding: '1.25rem 4rem 1.25rem 3.5rem',
-                    border: `2px solid ${focusedField === 'role' ? colors.secondary : 'rgba(255, 255, 255, 0.15)'}`,
-                    borderRadius: '16px',
-                    fontSize: '1rem',
-                    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                    color: formData.role ? 'white' : 'rgba(255, 255, 255, 0.5)',
-                    appearance: 'none',
-                    cursor: 'pointer',
-                    outline: 'none',
-                    fontFamily: "'Open Sans', sans-serif !important",
-                    fontWeight: '500',
-                    transition: 'all 0.3s ease',
-                    backdropFilter: 'blur(10px)'
-                  }}
-                  required
-                >
-                  <option value="" disabled hidden style={{ backgroundColor: colors.dark, color: 'white' }}>
-                    Pilih Role 
-                  </option>
-                  <option value="superAdmin" style={{ backgroundColor: colors.dark, color: 'white' }}>
-                    👑 Super Admin
-                  </option>
-                  <option value="admin" style={{ backgroundColor: colors.dark, color: 'white' }}>
-                    👨‍💼 Admin
-                  </option>
-                  <option value="sales" style={{ backgroundColor: colors.dark, color: 'white' }}>
-                    💼 Sales
-                  </option>
-                  <option value="aktivasi" style={{ backgroundColor: colors.dark, color: 'white' }}>
-                    ⚡ Aktivasi
-                  </option>
-                </select>
-                <div style={{
-                  position: 'absolute',
-                  left: '1.25rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  fontSize: '1.25rem',
-                  color: focusedField === 'role' ? colors.secondary : 'rgba(255, 255, 255, 0.5)',
-                  transition: 'all 0.3s ease'
-                }}>
-                  👤
-                </div>
-                <div style={{
-                  position: 'absolute',
-                  right: '1.95rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  pointerEvents: 'none',
-                  color: 'white',
-                  fontSize: '1rem'
-                }}>
-                  ▼
-                </div>
-                {focusedField === 'role' && (
-                  <div style={{
-                    position: 'absolute',
-                    bottom: '-2px',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    width: '50%',
-                    height: '2px',
-                    background: `linear-gradient(90deg, transparent, ${colors.secondary}, transparent)`,
-                    animation: 'shimmerGold 1s ease-in-out infinite'
-                  }} />
-                )}
-              </div>
-            </div>
-
             {/* Enhanced Options Row */}
             <div style={{
               display: 'flex',
@@ -1420,7 +1333,7 @@ const Login = () => {
       </div>
 
       {/* Premium Success Modal */}
-      {showModal && (
+      {loginSuccess && (
         <div style={{
           position: 'fixed',
           top: 0,
@@ -1500,19 +1413,12 @@ const Login = () => {
               marginBottom: '2.5rem',
               lineHeight: '1.6'
             }}>
-              Halo <strong style={{color: colors.secondary}}>{userName}</strong>!<br/>
-              Anda berhasil masuk ke sistem. <br/>
-              Mengarahkan ke dashboard sesuai peran Anda...
+              Halo <strong style={{color: colors.secondary}}>{loginSuccess.name}</strong>!<br/>
+              Anda berhasil masuk ke sistem.
             </p>
 
             <button
-              onClick={() => {
-                setShowModal(false);
-                if (formData.role === 'sales') navigate('/sales/dashboard');
-                else if (formData.role === 'admin') navigate('/admin/dashboard');
-                else if (formData.role === 'superAdmin') navigate('/superAdmin/dashboard');
-                else if (formData.role === 'aktivasi') navigate('/aktivasi/data-penawaran');
-              }}
+              onClick={() => navigate(loginSuccess.destination)}
               style={{
                 padding: '1rem 2.5rem',
                 fontSize: '1.1rem',
@@ -1555,11 +1461,6 @@ const Login = () => {
           opacity: 1 !important;
         }
 
-        select option {
-          background-color: #1e293b !important;
-          color: white !important;
-          padding: 0.5rem !important;
-        }
         @keyframes float {
           0% { transform: translateY(0px); }
           50% { transform: translateY(-15px); }
