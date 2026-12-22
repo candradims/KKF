@@ -1,4 +1,5 @@
 ## 📥 Clone Repo
+
 Clone repositori ini ke komputer lokal Anda:
 
 ```bash
@@ -7,6 +8,7 @@ cd kkf
 ```
 
 ## 🚀 Cara Menjalankan Aplikasi
+
 ### 1. Menyiapkan Database
 
 Jika `api/.env` belum ada, salin [template env](api/.env.example) dari folder utama repositori.
@@ -40,15 +42,6 @@ Masuk kembali setelah memperbarui aplikasi. JWT berlaku selama satu jam. Jika lu
 Compose menerbitkan port web pada `127.0.0.1`. Untuk akses jaringan, arahkan reverse proxy HTTPS ke port lokal tersebut. Pembatas login berjalan dalam memori per instance backend. Deployment multi-instance memerlukan penyimpanan limit bersama atau kontrol setara pada gateway.
 
 Akun baru dan penggantian kata sandi memerlukan 15 sampai 128 karakter. Isi kata sandi unik pada setiap baris impor. Hanya Super Admin yang bisa membuat, mengubah, atau menghapus akun Super Admin melalui halaman Data User.
-
-### Membatasi Data API Supabase
-
-Setelah backend berhasil memakai Secret key, administrator Supabase dapat menjalankan [skrip pembatasan Data API](api/sql/restrict-data-api.sql) di SQL Editor. Skrip mengaktifkan RLS pada tabel KKF, membatasi izin role `anon` dan `authenticated`, serta memberi akses operasi tabel yang diperlukan pada `service_role`. Verifikasi kebutuhan aplikasi lain yang berbagi tabel tersebut sebelum menerapkan skrip pada proyek aktif.
-
-```bash
-docker compose logs -f
-docker compose down
-```
 
 ### Migrasi Kata Sandi Lama
 
